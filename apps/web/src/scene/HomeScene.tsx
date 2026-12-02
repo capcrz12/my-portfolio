@@ -1,0 +1,290 @@
+import { PerformanceMonitor } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { EffectComposer, N8AO, Noise } from '@react-three/postprocessing'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { BlendFunction } from 'postprocessing'
+import { Color, Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
+import type { SectionId } from '../content/profile'
+import { playPop } from '../lib/audio'
+import { lerpHex, sectionTints, type Theme } from '../lib/palette'
+import { listenPointer, pointer, pointerActive } from '../lib/pointer'
+import { useExperience } from '../store/experience'
+import { ClayParticles } from './ClayParticles'
+import { createClayUniforms } from './clayMaterial'
+import {
+  measureAnchors,
+  resolveMorph,
+  settledShape,
+  snapMorph,
+  type Anchor,
+  type MorphState,
+} from './director'
+import { beadSizeFor, QUALITY } from './quality'
+import { SceneLights } from './SceneLights'
+import { SHAPE_NAMES, type ShapeName } from './shapes/generated'
+import { loadShapes, shapeIndex, type ShapeLibrary } from './shapes/loadShapes'
+import { VisitorBeads } from './VisitorBeads'
+
+const FALL_S = 1.8
+const INTRO_DELAY_S = 2.0
+const INTRO_S = 1.4
+const PLANE_FLIGHT_S = 1.8
+const PLANE_REFALL_S = 1.6
+
+interface HomeSceneProps {
+  labels: Record<ShapeName, string>
+}
+
+export default function HomeScene({ labels }: HomeSceneProps) {
+  const [library, setLibrary] = useState<ShapeLibrary | null>(null)
+  const quality = useExperience((s) => s.quality)
+  const theme = useExperience((s) => s.theme)
+  const lowerQuality = useExperience((s) => s.lowerQuality)
+  const wrapper = useRef<HTMLDivElement>(null)
+  const q = QUALITY[quality]
+
+  useEffect(() => {
+    listenPointer()
+    const { setLoadProgress, setSceneReady } = useExperience.getState()
+    let alive = true
+    loadShapes(setLoadProgress)
+      .then((lib) => {
+        if (!alive) return
+        setLibrary(lib)
+        setSceneReady()
+      })
+      .catch((err: unknown) => console.error(err))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (
+    <div
+      ref={wrapper}
+      className="pointer-events-none fixed inset-0 z-0"
+      role="img"
+      aria-label={labels.initials}
+    >
+      <Canvas
+        shadows={q.shadows ? 'soft' : false}
+        dpr={q.dpr}
+        camera={{ position: [0, 0, 7.5], fov: 35 }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
+      >
+        <PerformanceMonitor onDecline={lowerQuality} flipflops={3} />
+        <SceneLights theme={theme} shadows={q.shadows} />
+        {library && (
+          <Stage library={library} theme={theme} labels={labels} labelTarget={wrapper} />
+        )}
+        {q.ao && (
+          <EffectComposer multisampling={4} enableNormalPass={false}>
+            <N8AO
+              aoRadius={0.35}
+              intensity={theme === 'dark' ? 2.2 : 2.8}
+              distanceFalloff={0.6}
+              halfRes={q.aoHalfRes}
+              color={theme === 'dark' ? '#0d0907' : '#4a3226'}
+            />
+            <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />
+          </EffectComposer>
+        )}
+      </Canvas>
+    </div>
+  )
+}
+
+interface StageProps {
+  library: ShapeLibrary
+  theme: Theme
+  labels: Record<ShapeName, string>
+  labelTarget: RefObject<HTMLDivElement | null>
+}
+
+function Stage({ library, theme, labels, labelTarget }: StageProps) {
+  const quality = useExperience((s) => s.quality)
+  const q = QUALITY[quality]
+  const uniforms = useMemo(createClayUniforms, [])
+  const group = useRef<Group>(null)
+  const particles = useRef<Group>(null)
+  const presence = useRef(0)
+  const anchors = useRef<Anchor[]>([])
+  const shapeSection = useRef(new Map<number, SectionId>())
+  const intro = useRef({ start: performance.now(), done: false })
+  const lastSettled = useRef<number | null>(null)
+  const lastBg = useRef('')
+  const { scene } = useThree()
+
+  const tmp = useMemo(
+    () => ({
+      ray: new Raycaster(),
+      plane: new Plane(new Vector3(0, 0, 1), 0),
+      ndc: new Vector2(),
+      hit: new Vector3(),
+      bg: new Color(),
+    }),
+    [],
+  )
+
+  const pileIdx = shapeIndex('pile')
+  const pedestalIdx = shapeIndex('pedestal')
+
+  useEffect(() => {
+    uniforms.uBeadSize.value = beadSizeFor(q.count)
+  }, [q.count, uniforms])
+
+  useEffect(
+    () => () => {
+      document.documentElement.style.backgroundColor = ''
+    },
+    [],
+  )
+
+  useEffect(() => {
+    const measure = () => {
+      const map = new Map<number, SectionId>()
+      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-shape]')).map((el) => {
+        const shape = shapeIndex(el.dataset.shape as ShapeName)
+        const section = el.closest('section')?.id as SectionId | undefined
+        if (section) map.set(shape, section)
+        const r = el.getBoundingClientRect()
+        return { top: r.top + window.scrollY, height: r.height, shape }
+      })
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      anchors.current = measureAnchors(items, window.innerHeight, maxScroll)
+      shapeSection.current = map
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  useFrame((state, delta) => {
+    const s = useExperience.getState()
+    const still = s.reducedMotion || s.paused
+    const now = performance.now()
+    const u = uniforms
+
+    let morph: MorphState = resolveMorph(window.scrollY, anchors.current)
+    if (still) morph = snapMorph(morph)
+
+    if (!intro.current.done) {
+      if (still) {
+        intro.current.done = true
+        u.uFall.value = 1
+      } else {
+        const e = (now - intro.current.start) / 1000
+        u.uFall.value = Math.min(1, e / FALL_S)
+        const k = MathUtils.clamp((e - INTRO_DELAY_S) / INTRO_S, 0, 1)
+        if (k >= 1) intro.current.done = true
+        else morph = { from: pileIdx, to: morph.from, t: k }
+      }
+    }
+
+    if (s.planeLaunchedAt !== null && !still) {
+      const e = (now - s.planeLaunchedAt) / 1000
+      if (e < PLANE_FLIGHT_S) {
+        const k = e / PLANE_FLIGHT_S
+        u.uFlight.value.set(k * k * 9, k * k * 4, -k * 3)
+      } else {
+        u.uFlight.value.set(0, 0, 0)
+        u.uFall.value = Math.min(1, (e - PLANE_FLIGHT_S) / PLANE_REFALL_S)
+      }
+    }
+
+    u.uFrom.value = morph.from
+    u.uTo.value = morph.to
+    u.uT.value = morph.t
+    if (!still) u.uTime.value += delta
+    u.uBreath.value = MathUtils.damp(u.uBreath.value, still ? 0 : 1, 4, delta)
+
+    const settled = settledShape(morph)
+    if (settled !== null && settled !== lastSettled.current) {
+      if (lastSettled.current !== null && s.sound && intro.current.done) {
+        playPop(0.85 + (settled % 5) * 0.08)
+      }
+      lastSettled.current = settled
+      const name = SHAPE_NAMES[settled]
+      if (name) labelTarget.current?.setAttribute('aria-label', labels[name])
+    }
+
+    // Colocación: a la derecha del texto en pantallas anchas, arriba en móvil.
+    const g = group.current
+    if (g) {
+      const vp = state.viewport.getCurrentViewport(state.camera, [0, 0, 0])
+      const wide = vp.aspect > 1.05
+      const tx = wide ? vp.width * 0.2 : 0
+      const ty = wide ? 0 : vp.height * 0.2
+      const ts = wide ? Math.min(1, vp.height / 4.6) : Math.min(0.85, vp.width / 4.4)
+      g.position.x = MathUtils.damp(g.position.x, tx, 4, delta)
+      g.position.y = MathUtils.damp(g.position.y, ty, 4, delta)
+      g.scale.setScalar(MathUtils.damp(g.scale.x, ts, 4, delta))
+      const px = still ? 0 : pointer.x
+      const py = still ? 0 : pointer.y
+      g.rotation.y = MathUtils.damp(g.rotation.y, Math.sin(u.uTime.value * 0.25) * 0.12 + px * 0.12, 3, delta)
+      g.rotation.x = MathUtils.damp(g.rotation.x, -py * 0.06, 3, delta)
+    }
+
+    // Puntero en el espacio local de las partículas.
+    const active = pointerActive(now) && !still
+    const targetForce = !active ? 0 : s.mold ? (pointer.down ? -0.5 : 0.45) : 0.2
+    u.uPointerForce.value = MathUtils.damp(u.uPointerForce.value, targetForce, 6, delta)
+    u.uPointerRadius.value = MathUtils.damp(u.uPointerRadius.value, s.mold ? 1.0 : 0.55, 6, delta)
+    const mesh = particles.current?.children[0] as InstancedMesh | undefined
+    if (active && mesh) {
+      tmp.ndc.set(pointer.x, pointer.y)
+      tmp.ray.setFromCamera(tmp.ndc, state.camera)
+      if (tmp.ray.ray.intersectPlane(tmp.plane, tmp.hit)) {
+        mesh.worldToLocal(tmp.hit)
+        u.uPointer.value.lerp(tmp.hit, 1 - Math.exp(-18 * delta))
+      }
+    }
+
+    // Escultura colectiva: visible alrededor del pedestal.
+    const ped =
+      morph.from === pedestalIdx && morph.to === pedestalIdx
+        ? 1
+        : morph.from === pedestalIdx
+          ? 1 - morph.t
+          : morph.to === pedestalIdx
+            ? morph.t
+            : 0
+    presence.current = MathUtils.damp(presence.current, ped, 5, delta)
+
+    // Fondo: tono de la sección actual interpolado con la siguiente.
+    const tints = sectionTints[theme]
+    const fromSection = shapeSection.current.get(morph.from) ?? 'hero'
+    const toSection = shapeSection.current.get(morph.to) ?? fromSection
+    const hex = lerpHex(tints[fromSection], tints[toSection], morph.t)
+    if (hex !== lastBg.current) {
+      lastBg.current = hex
+      scene.background = tmp.bg.set(hex)
+      document.documentElement.style.backgroundColor = hex
+    }
+  })
+
+  return (
+    <group ref={group}>
+      <group ref={particles}>
+        <ClayParticles
+          library={library}
+          uniforms={uniforms}
+          count={q.count}
+          theme={theme}
+          lowPoly={q.lowPoly}
+          castShadow={q.shadows}
+        />
+      </group>
+      <VisitorBeads presence={presence} theme={theme} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.95, 0]} receiveShadow>
+        <planeGeometry args={[14, 14]} />
+        <shadowMaterial transparent opacity={theme === 'dark' ? 0.35 : 0.14} />
+      </mesh>
+    </group>
+  )
+}

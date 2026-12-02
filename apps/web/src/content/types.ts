@@ -1,0 +1,168 @@
+import type { ShapeName } from '../scene/shapes/generated'
+import type { HighlightTechId, PrincipleId, ProjectId, SectionId, StackGroupId } from './profile'
+
+export const LANGS = ['es', 'en'] as const
+export type Lang = (typeof LANGS)[number]
+
+export interface ExperienceItem {
+  company: string
+  client?: string
+  role: string
+  period: string
+  summary: string
+  highlights: string[]
+  tech: string[]
+}
+
+export interface Certification {
+  name: string
+  issuer: string
+  date: string
+  url: string
+}
+
+export interface ProjectContent {
+  name: string
+  tagline: string
+  client: string
+  role: string
+  problem: string
+  solution: string
+  decisions: string[]
+  outcome: string
+}
+
+export interface Content {
+  meta: { title: string; description: string; locale: string }
+  nav: {
+    sections: Record<SectionId, string>
+    skipToContent: string
+    cv: string
+    howItsBuilt: string
+    home: string
+    switchLanguage: string
+    themeLight: string
+    themeDark: string
+    soundOn: string
+    soundOff: string
+    moldOn: string
+    moldOff: string
+    pause: string
+    resume: string
+    sectionNav: string
+  }
+  loader: string
+  hero: {
+    greeting: string
+    role: string
+    degree: string
+    tagline: string
+    ctaProjects: string
+    ctaCv: string
+    scrollHint: string
+  }
+  about: {
+    title: string
+    photoAlt: string
+    paragraphs: string[]
+    location: string
+    availability: string
+  }
+  experience: {
+    title: string
+    items: ExperienceItem[]
+    educationTitle: string
+    education: { degree: string; school: string; period: string }
+    languagesTitle: string
+    languages: string[]
+    certificationsTitle: string
+    certifications: Certification[]
+  }
+  principles: {
+    title: string
+    intro: string
+    items: Record<PrincipleId, { title: string; body: string; proof: string }>
+  }
+  stack: {
+    title: string
+    intro: string
+    highlights: Record<HighlightTechId, { name: string; body: string }>
+    groupsTitle: string
+    groups: Record<StackGroupId, string>
+  }
+  projects: {
+    title: string
+    intro: string
+    labels: {
+      client: string
+      role: string
+      problem: string
+      solution: string
+      decisions: string
+      outcome: string
+      stack: string
+      demo: string
+      repo: string
+    }
+    items: Record<ProjectId, ProjectContent>
+  }
+  guestbook: {
+    title: string
+    intro: string
+    name: string
+    message: string
+    color: string
+    colors: Record<'terracotta' | 'sage' | 'lavender' | 'mustard', string>
+    submit: string
+    sending: string
+    thanks: string
+    pending: string
+    error: string
+    demoNotice: string
+    count: (n: number) => string
+    recent: string
+    empty: string
+  }
+  contact: {
+    title: string
+    intro: string
+    name: string
+    message: string
+    submit: string
+    sent: string
+    or: string
+    availability: string
+  }
+  footer: { built: string; source: string; rights: string }
+  shapes: Record<ShapeName, string>
+  cv: {
+    title: string
+    print: string
+    back: string
+    summaryTitle: string
+    summary: string
+    experienceTitle: string
+    projectsTitle: string
+    skillsTitle: string
+    contactTitle: string
+  }
+  howItsBuilt: {
+    title: string
+    intro: string
+    back: string
+    panel: {
+      fps: string
+      frame: string
+      instances: string
+      calls: string
+      triangles: string
+      points: string
+    }
+    labHint: string
+    sections: { title: string; body: string[] }[]
+    architectureTitle: string
+    adrTitle: string
+    adrs: { id: string; title: string; file: string }[]
+  }
+  notFound: { title: string; body: string; back: string }
+}

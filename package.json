@@ -1,0 +1,26 @@
+{
+  "name": "my-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Portfolio de Carlos Pérez: partículas de arcilla que se transforman con el scroll.",
+  "workspaces": [
+    "apps/web",
+    "tools/shape-baker"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run bake && npm run build -w apps/web",
+    "bake": "npm run bake -w tools/shape-baker",
+    "lint": "npm run lint -w apps/web",
+    "typecheck": "npm run typecheck -w apps/web",
+    "test": "npm run test -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

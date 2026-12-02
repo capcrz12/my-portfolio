@@ -1,0 +1,149 @@
+<div align="center">
+
+# Carlos Pérez · Portfolio
+
+**Miles de bolitas de arcilla que se transforman mientras haces scroll.**
+Portfolio personal de un ingeniero de software full-stack, hecho con React, TypeScript y Three.js.
+
+[**Ver la web**](https://github.com/capcrz12/my-portfolio) · [CV](https://github.com/capcrz12/my-portfolio) · [Cómo está hecho](https://github.com/capcrz12/my-portfolio) · [Decisiones técnicas](docs/adr)
+
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Three.js](https://img.shields.io/badge/Three.js-r186-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![CI](https://github.com/capcrz12/my-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/capcrz12/my-portfolio/actions/workflows/ci.yml)
+[![Three.js Journey](https://img.shields.io/badge/Three.js_Journey-certificado-E07A5F?logo=threedotjs&logoColor=white)](https://threejs-journey.com/certificate/view/53367/threejs-journey)
+
+</div>
+
+<!-- Captura o GIF de la web: guárdala en docs/preview.webp y descomenta la línea siguiente. -->
+<!-- ![Vista previa del portfolio](docs/preview.webp) -->
+
+> **English summary:** personal portfolio built with React 19, TypeScript and React Three Fiber. Thousands of instanced clay beads morph between pre-baked shapes as you scroll, driven by a pure, tested “scene director” and a GPU vertex shader. All content is real, bilingual HTML (ES/EN); the 3D layer is decorative, adaptive and degrades gracefully without WebGL or with reduced motion.
+
+---
+
+## Características
+
+- 🧱 **Escena de partículas de arcilla**: hasta 6.000 bolitas dibujadas con **una sola draw call** (`InstancedMesh`) que se transforman en 19 formas: iniciales, un avión, un satélite, logos…
+- 📜 **El scroll como línea de tiempo**: cada bloque de contenido declara su forma (`data-shape`) y un _director de escena_ (una función pura con tests) convierte la posición del scroll en «forma de origen → forma de destino + progreso».
+- ⚡ **Morphing en la GPU**: las formas se suben como textura de datos y el vertex shader interpola cada bolita con su propio retraso y una curva de muelle.
+- 📉 **Calidad adaptativa**: `PerformanceMonitor` baja el número de bolitas, la resolución y la oclusión ambiental si el dispositivo no llega a buenos FPS.
+- ♿ **HTML primero**: todo el contenido es HTML semántico. Sin WebGL hay un fondo estático, se respeta `prefers-reduced-motion` y la animación se puede pausar.
+- 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila.
+- 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
+- 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
+- 💬 **Libro de visitas**: cada visitante deja una bolita de color (con API en Django REST Framework y moderación previa, o en modo demo sin backend).
+- 🌗 Tema claro/oscuro, sonido opcional y cursor personalizado.
+
+## Stack
+
+| Área            | Tecnologías                                                            |
+| --------------- | ---------------------------------------------------------------------- |
+| UI              | React 19, TypeScript (strict), React Router 7, Tailwind CSS 4          |
+| 3D              | Three.js, React Three Fiber, Drei, postprocessing (N8AO), shaders GLSL |
+| Estado y scroll | Zustand, Lenis                                                         |
+| Tooling         | Vite 8, ESLint, Prettier, Vitest, npm workspaces                       |
+| Despliegue      | Vercel                                                                 |
+
+## Arquitectura
+
+```text
+my-portfolio/
+├── apps/web/                 # La web (Vite + React)
+│   ├── public/shapes/        # Formas precalculadas (binarios generados por el baker)
+│   └── src/
+│       ├── pages/            # Rutas: home, /cv, /how-its-built, 404
+│       ├── sections/         # Bloques de la home: Hero, About, Experience, Projects…
+│       ├── components/       # Cabecera, navegación, SEO, cursor, iconos…
+│       ├── content/          # Textos tipados en es.ts / en.ts + datos de perfil
+│       ├── scene/            # Escena 3D: director, partículas, material, shaders
+│       ├── store/            # Estado global (Zustand): tema, calidad, pausa…
+│       └── lib/              # Utilidades: scroll, WebGL, audio, API del libro de visitas
+├── tools/shape-baker/        # Script de Node que muestrea las formas y genera los .bin
+└── docs/adr/                 # Registro de decisiones de arquitectura
+```
+
+Cómo pasa el scroll a convertirse en una forma:
+
+```mermaid
+flowchart LR
+  A[Scroll del usuario] --> B["Bloques HTML con data-shape"]
+  B --> C["Director de escena<br/>resolveMorph()"]
+  C -->|"from, to, t"| D[Uniforms del material]
+  E[("shapes.bin<br/>DataTexture en la GPU")] --> F
+  D --> F["Vertex shader<br/>texelFetch + muelle"]
+  F --> G[InstancedMesh<br/>1 draw call]
+```
+
+### Cómo funciona la escena
+
+1. **Precálculo** (`tools/shape-baker`): en Node, `MeshSurfaceSampler` reparte 6.000 puntos sobre cada forma, en orden aleatorio, y los guarda cuantizados a `Int16` en `shapes.bin` (798 KB). Como el orden es aleatorio, cualquier prefijo sirve como versión con menos bolitas para el móvil.
+2. **Carga** (`scene/shapes/loadShapes.ts`): el binario se descarga en _streaming_ (con barra de progreso), se decodifica y se sube a la GPU como una `DataTexture`.
+3. **Director** (`scene/director.ts`): mide dónde queda centrado cada bloque con `data-shape` y traduce el scroll actual en `{ from, to, t }`.
+4. **Shader** (`scene/clayMaterial.ts` + `shaders/`): un `MeshPhysicalMaterial` extendido con `onBeforeCompile` lee las dos posiciones de cada bolita y las interpola; la iluminación de three.js se conserva intacta.
+
+## Empezar en local
+
+Requisitos: **Node 20 o superior**.
+
+```bash
+git clone https://github.com/capcrz12/my-portfolio.git
+cd my-portfolio
+npm install
+npm run dev          # http://localhost:5173
+```
+
+Variables de entorno opcionales (copia `apps/web/.env.example` a `apps/web/.env`):
+
+| Variable                  | Para qué sirve                                              |
+| ------------------------- | ----------------------------------------------------------- |
+| `VITE_API_URL`            | URL del backend del libro de visitas. Vacía = modo demo.    |
+| `VITE_TURNSTILE_SITE_KEY` | Clave pública de Cloudflare Turnstile. Vacía = sin captcha. |
+
+### Scripts
+
+| Comando             | Qué hace                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| `npm run dev`       | Servidor de desarrollo con recarga en caliente                     |
+| `npm run build`     | Regenera las formas y compila la web para producción               |
+| `npm run bake`      | Solo regenera `shapes.bin`, `shapes-lab.bin` y `generated.ts`      |
+| `npm run typecheck` | Comprobación de tipos de TypeScript                                |
+| `npm run lint`      | ESLint                                                             |
+| `npm test`          | Tests unitarios con Vitest (director de escena, paleta, contenido) |
+| `npm run format`    | Formatea todo con Prettier                                         |
+
+## Despliegue
+
+La web se despliega en **Vercel** con cada push a `main`:
+
+- **Root Directory:** `apps/web` · **Framework:** Vite · **Output:** `dist`
+- `apps/web/vercel.json` reescribe las rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
+- Los binarios de las formas están en el repositorio, así que Vercel no necesita ejecutar el baker.
+
+GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request.
+
+## Decisiones técnicas (ADR)
+
+| ADR                                              | Decisión                                          |
+| ------------------------------------------------ | ------------------------------------------------- |
+| [0001](docs/adr/0001-monorepo-npm-workspaces.md) | Monorepo con npm workspaces                       |
+| [0002](docs/adr/0002-html-primero.md)            | HTML primero, 3D como capa decorativa             |
+| [0003](docs/adr/0003-instancedmesh-morphing.md)  | Partículas con InstancedMesh y morphing en shader |
+| [0004](docs/adr/0004-formas-precalculadas.md)    | Formas precalculadas y cuantizadas                |
+| [0005](docs/adr/0005-contenido-tipado.md)        | Contenido tipado en TypeScript en lugar de MDX    |
+| [0006](docs/adr/0006-libro-de-visitas-drf.md)    | Libro de visitas con DRF y moderación previa      |
+
+## Certificaciones
+
+- **[Three.js Journey](https://threejs-journey.com/certificate/view/53367/threejs-journey)**, de Bruno Simon (diciembre de 2026): el curso completo de Three.js, con todas las lecciones y pruebas superadas.
+
+## Contacto
+
+**Carlos Pérez Cruz** · Ingeniero informático (Universidad de Granada) · Sevilla
+
+[LinkedIn](https://www.linkedin.com/in/carlosperezcruz/) · [GitHub](https://github.com/capcrz12)
+
+## Licencia
+
+El código se publica bajo la [licencia MIT](LICENSE). Los textos personales, la fotografía y el CV son © Carlos Pérez Cruz y no se incluyen en esa licencia.
