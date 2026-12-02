@@ -1,0 +1,9 @@
+{
+  "rewrites": [{ "source": "/((?!shapes/|assets/|favicon).*)", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/shapes/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

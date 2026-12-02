@@ -1,0 +1,76 @@
+/**
+ * Director de escena: convierte la posición de scroll en el estado de morphing
+ * (forma de origen, forma de destino y progreso). Es una función pura para poder testearla.
+ */
+
+export interface Anchor {
+  /** Scroll en el que el bloque queda centrado en la ventana. */
+  y: number
+  shape: number
+}
+
+export interface MorphState {
+  from: number
+  to: number
+  t: number
+}
+
+/** Tramo del recorrido entre dos anclas en el que ocurre la transición (el resto se mantiene la forma). */
+export const TRANSITION_WINDOW: readonly [number, number] = [0.3, 0.75]
+
+export function resolveMorph(
+  scrollY: number,
+  anchors: readonly Anchor[],
+  window: readonly [number, number] = TRANSITION_WINDOW,
+): MorphState {
+  const first = anchors[0]
+  if (!first) return { from: 0, to: 0, t: 0 }
+  if (scrollY <= first.y) return { from: first.shape, to: first.shape, t: 0 }
+
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i]!
+    const b = anchors[i + 1]!
+    if (scrollY < b.y) {
+      const span = b.y - a.y
+      const f = span <= 0 ? 1 : (scrollY - a.y) / span
+      const t = clamp01((f - window[0]) / (window[1] - window[0]))
+      return { from: a.shape, to: b.shape, t }
+    }
+  }
+
+  const last = anchors[anchors.length - 1]!
+  return { from: last.shape, to: last.shape, t: 0 }
+}
+
+/** Mide los bloques con `data-shape`. Las anclas se limitan al scroll máximo para que la última forma sea alcanzable. */
+export function measureAnchors(
+  elements: readonly { top: number; height: number; shape: number }[],
+  viewportHeight: number,
+  maxScroll: number,
+): Anchor[] {
+  const anchors: Anchor[] = []
+  let prev = -Infinity
+  for (const el of elements) {
+    const centered = el.top + el.height / 2 - viewportHeight / 2
+    const y = Math.max(prev + 1, Math.min(Math.max(0, centered), maxScroll))
+    anchors.push({ y, shape: el.shape })
+    prev = y
+  }
+  return anchors
+}
+
+/** Con movimiento reducido o en pausa, las formas cambian de golpe. */
+export function snapMorph(state: MorphState): MorphState {
+  return state.t >= 0.5 ? { from: state.to, to: state.to, t: 0 } : { from: state.from, to: state.from, t: 0 }
+}
+
+/** Forma que está completamente formada ahora mismo (o null durante la transición). */
+export function settledShape(state: MorphState): number | null {
+  if (state.from === state.to || state.t <= 0.02) return state.from
+  if (state.t >= 0.98) return state.to
+  return null
+}
+
+function clamp01(x: number): number {
+  return x < 0 ? 0 : x > 1 ? 1 : x
+}

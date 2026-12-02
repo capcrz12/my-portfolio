@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+apps/api
+apps/web/public/shapes
+package-lock.json

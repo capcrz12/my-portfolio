@@ -1,0 +1,13 @@
+{
+  "name": "@portfolio/shape-baker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Muestrea las formas de las partículas y las exporta a un binario cuantizado.",
+  "scripts": {
+    "bake": "node src/bake.mjs"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  }
+}

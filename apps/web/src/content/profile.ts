@@ -1,0 +1,64 @@
+export const profile = {
+  name: 'Carlos Pérez',
+  fullName: 'Carlos Pérez Cruz',
+  initials: 'C.P',
+  email: 'carlospcrz01@gmail.com',
+  location: 'Sevilla',
+  links: {
+    linkedin: 'https://www.linkedin.com/in/carlosperezcruz/',
+    github: 'https://github.com/capcrz12',
+    repo: 'https://github.com/capcrz12/my-portfolio',
+  },
+} as const
+
+export const SECTION_IDS = [
+  'hero',
+  'about',
+  'experience',
+  'principles',
+  'stack',
+  'projects',
+  'guestbook',
+  'contact',
+] as const
+export type SectionId = (typeof SECTION_IDS)[number]
+
+export const PRINCIPLE_IDS = ['clean', 'scalable', 'maintainable', 'agile'] as const
+export type PrincipleId = (typeof PRINCIPLE_IDS)[number]
+
+export const HIGHLIGHT_TECH_IDS = ['react', 'typescript', 'three', 'django'] as const
+export type HighlightTechId = (typeof HIGHLIGHT_TECH_IDS)[number]
+
+export const PROJECT_IDS = ['entescultor', 'matematicas', 'sendadigital'] as const
+export type ProjectId = (typeof PROJECT_IDS)[number]
+
+export const projectMeta: Record<
+  ProjectId,
+  { year: number; stack: string[]; demo?: string; repo?: string[] }
+> = {
+  entescultor: {
+    year: 2024,
+    stack: ['React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'npm'],
+    demo: 'https://entescultor.com/',
+    repo: ['https://github.com/capcrz12/ENTESCULTOR'],
+  },
+  matematicas: {
+    year: 2026,
+    stack: ['React', 'Vite', 'Vercel'],
+    demo: 'https://matematicas-navy.vercel.app/',
+  },
+  sendadigital: {
+    year: 2024,
+    stack: ['Angular', 'TypeScript', 'FastAPI', 'MySQL', 'Figma', 'Jira', 'GitHub'],
+    repo: ['https://github.com/capcrz12/TFG', 'https://github.com/capcrz12/TFG-API'],
+  },
+}
+
+export const stackGroups = {
+  frontend: ['React', 'Next.js', 'Angular', 'TypeScript', 'Three.js', 'React Native', 'Expo'],
+  backend: ['Django REST Framework', 'FastAPI', 'Node.js', 'Express', 'Python'],
+  data: ['PostgreSQL', 'MongoDB', 'Mongoose', 'MySQL'],
+  quality: ['Playwright', 'Git', 'GitHub', 'Jira', 'Figma', 'npm'],
+  other: ['Blender', 'C++'],
+} as const
+export type StackGroupId = keyof typeof stackGroups
