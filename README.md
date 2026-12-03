@@ -95,9 +95,9 @@ npm run dev          # http://localhost:5173
 
 Variable de entorno opcional (copia `apps/web/.env.example` a `apps/web/.env`):
 
-| Variable             | Para qué sirve                                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_WEB3FORMS_KEY` | Clave pública de Web3Forms para que el formulario de contacto llegue al correo. Vacía = se abre el cliente de correo (`mailto:`). |
+| Variable             | Para qué sirve                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `VITE_WEB3FORMS_KEY` | Otra clave de Web3Forms para el formulario de contacto. Vacía = la de `src/content/profile.ts`. |
 
 ### Scripts
 
@@ -118,7 +118,6 @@ La web se despliega en **Vercel** con cada push a `main`:
 - **Root Directory:** `apps/web` · **Framework:** Vite · **Output:** `dist`
 - `apps/web/vercel.json` reescribe las rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
 - Los binarios de las formas están en el repositorio, así que Vercel no necesita ejecutar el baker.
-- Variable de entorno en Vercel: `VITE_WEB3FORMS_KEY` (formulario de contacto).
 
 GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request.
 
