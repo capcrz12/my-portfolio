@@ -4,6 +4,8 @@ export const profile = {
   initials: 'C.P',
   email: 'carlospcrz01@gmail.com',
   location: 'Sevilla',
+  /** Clave pública de Web3Forms (es pública por diseño): el formulario de contacto llega a `email`. */
+  contactFormKey: '706eba49-455a-4520-ba7b-8373710403dc',
   links: {
     linkedin: 'https://www.linkedin.com/in/carlosperezcruz/',
     github: 'https://github.com/capcrz12',

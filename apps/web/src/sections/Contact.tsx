@@ -10,7 +10,8 @@ const inputClass =
   'mt-1 w-full rounded-2xl border border-line bg-bg/70 px-4 py-3 text-fg focus:border-terracotta focus:outline-none'
 
 /** Clave pública de Web3Forms: reenvía el formulario al correo sin backend propio. */
-const FORM_KEY = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) ?? ''
+const FORM_KEY =
+  (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) || profile.contactFormKey
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
