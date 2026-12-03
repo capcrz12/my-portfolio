@@ -73,17 +73,25 @@ export function createClayUniforms(): ClayUniforms {
   }
 }
 
-function patch(material: Material, uniforms: ClayUniforms, key: string): void {
+/** Tiñe el color de la bolita con el de la forma. Solo para materiales que declaran `vColor`. */
+const CLAY_TINT = `
+#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+  vColor.rgb = mix(vColor.rgb, clayToneColor, clayToneMix);
+#endif`
+
+/**
+ * Inyecta el morphing en el vertex shader. `tint` debe ser false en materiales sin color
+ * (como el MeshDepthMaterial de las sombras): three.js define USE_INSTANCING_COLOR porque la
+ * malla tiene colores por instancia, pero esos shaders no declaran `vColor` y no compilarían.
+ */
+function patch(material: Material, uniforms: ClayUniforms, key: string, tint: boolean): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${clayMorph}`)
       .replace(
         '#include <begin_vertex>',
-        `vec3 transformed = clayPosition(vec3(position));
-#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
-  vColor.rgb = mix(vColor.rgb, clayToneColor, clayToneMix);
-#endif`,
+        `vec3 transformed = clayPosition(vec3(position));${tint ? CLAY_TINT : ''}`,
       )
   }
   material.customProgramCacheKey = () => key
@@ -98,12 +106,12 @@ export function createClayMaterial(uniforms: ClayUniforms): MeshPhysicalMaterial
     sheenRoughness: 0.75,
     sheenColor: new Color('#fff4ea'),
   })
-  patch(material, uniforms, 'clay-color')
+  patch(material, uniforms, 'clay-color', true)
   return material
 }
 
 export function createClayDepthMaterial(uniforms: ClayUniforms): MeshDepthMaterial {
   const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking })
-  patch(material, uniforms, 'clay-depth')
+  patch(material, uniforms, 'clay-depth', false)
   return material
 }
