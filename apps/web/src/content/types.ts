@@ -110,9 +110,12 @@ export interface Content {
     title: string
     intro: string
     name: string
+    email: string
     message: string
     submit: string
+    sending: string
     sent: string
+    error: string
     or: string
     availability: string
   }

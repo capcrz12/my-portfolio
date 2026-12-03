@@ -30,6 +30,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - 📉 **Calidad adaptativa**: `PerformanceMonitor` baja el número de bolitas, la resolución y la oclusión ambiental si el dispositivo no llega a buenos FPS.
 - ♿ **HTML primero**: todo el contenido es HTML semántico. Sin WebGL hay un fondo estático, se respeta `prefers-reduced-motion` y la animación se puede pausar.
 - 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila.
+- ✉️ **Formulario de contacto** que envía el mensaje directamente al correo con [Web3Forms](https://web3forms.com), sin backend propio.
 - 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
 - 🌗 Tema claro/oscuro, sonido opcional y cursor personalizado.
@@ -92,6 +93,12 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
+Variable de entorno opcional (copia `apps/web/.env.example` a `apps/web/.env`):
+
+| Variable             | Para qué sirve                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_WEB3FORMS_KEY` | Clave pública de Web3Forms para que el formulario de contacto llegue al correo. Vacía = se abre el cliente de correo (`mailto:`). |
+
 ### Scripts
 
 | Comando             | Qué hace                                                           |
@@ -111,6 +118,7 @@ La web se despliega en **Vercel** con cada push a `main`:
 - **Root Directory:** `apps/web` · **Framework:** Vite · **Output:** `dist`
 - `apps/web/vercel.json` reescribe las rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
 - Los binarios de las formas están en el repositorio, así que Vercel no necesita ejecutar el baker.
+- Variable de entorno en Vercel: `VITE_WEB3FORMS_KEY` (formulario de contacto).
 
 GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request.
 
