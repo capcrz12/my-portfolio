@@ -14,7 +14,6 @@
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
     "test": "npm run test -w apps/web",
-    "test:e2e": "npm run test:e2e -w apps/web",
     "format": "prettier --write ."
   },
   "devDependencies": {

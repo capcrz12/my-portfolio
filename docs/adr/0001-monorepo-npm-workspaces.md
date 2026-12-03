@@ -22,4 +22,3 @@ Un único repositorio con **npm workspaces** (`package.json` raíz), sin herrami
 - ✅ El baker escribe directamente en la carpeta de la web: el contrato entre ambos (`generated.ts`) está tipado y versionado.
 - ✅ Ninguna herramienta de monorepo extra: npm viene con Node.
 - ⚠️ No hay caché de tareas ni builds incrementales entre paquetes; con dos paquetes no compensa.
-- ⚠️ Si se añade el backend (Django) al repo, quedará fuera de los workspaces de npm y tendrá su propio entorno de Python.

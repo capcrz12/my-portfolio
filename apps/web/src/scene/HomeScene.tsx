@@ -23,7 +23,6 @@ import { beadSizeFor, QUALITY } from './quality'
 import { SceneLights } from './SceneLights'
 import { SHAPE_NAMES, type ShapeName } from './shapes/generated'
 import { loadShapes, shapeIndex, type ShapeLibrary } from './shapes/loadShapes'
-import { VisitorBeads } from './VisitorBeads'
 
 const FALL_S = 1.8
 const INTRO_DELAY_S = 2.0
@@ -74,9 +73,7 @@ export default function HomeScene({ labels }: HomeSceneProps) {
       >
         <PerformanceMonitor onDecline={lowerQuality} flipflops={3} />
         <SceneLights theme={theme} shadows={q.shadows} />
-        {library && (
-          <Stage library={library} theme={theme} labels={labels} labelTarget={wrapper} />
-        )}
+        {library && <Stage library={library} theme={theme} labels={labels} labelTarget={wrapper} />}
         {q.ao && (
           <EffectComposer multisampling={4} enableNormalPass={false}>
             <N8AO
@@ -107,7 +104,6 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
   const uniforms = useMemo(createClayUniforms, [])
   const group = useRef<Group>(null)
   const particles = useRef<Group>(null)
-  const presence = useRef(0)
   const anchors = useRef<Anchor[]>([])
   const shapeSection = useRef(new Map<number, SectionId>())
   const intro = useRef({ start: performance.now(), done: false })
@@ -127,7 +123,6 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
   )
 
   const pileIdx = shapeIndex('pile')
-  const pedestalIdx = shapeIndex('pedestal')
 
   useEffect(() => {
     uniforms.uBeadSize.value = beadSizeFor(q.count)
@@ -226,7 +221,12 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
       g.scale.setScalar(MathUtils.damp(g.scale.x, ts, 4, delta))
       const px = still ? 0 : pointer.x
       const py = still ? 0 : pointer.y
-      g.rotation.y = MathUtils.damp(g.rotation.y, Math.sin(u.uTime.value * 0.25) * 0.12 + px * 0.12, 3, delta)
+      g.rotation.y = MathUtils.damp(
+        g.rotation.y,
+        Math.sin(u.uTime.value * 0.25) * 0.12 + px * 0.12,
+        3,
+        delta,
+      )
       g.rotation.x = MathUtils.damp(g.rotation.x, -py * 0.06, 3, delta)
     }
 
@@ -244,17 +244,6 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
         u.uPointer.value.lerp(tmp.hit, 1 - Math.exp(-18 * delta))
       }
     }
-
-    // Escultura colectiva: visible alrededor del pedestal.
-    const ped =
-      morph.from === pedestalIdx && morph.to === pedestalIdx
-        ? 1
-        : morph.from === pedestalIdx
-          ? 1 - morph.t
-          : morph.to === pedestalIdx
-            ? morph.t
-            : 0
-    presence.current = MathUtils.damp(presence.current, ped, 5, delta)
 
     // Fondo: tono de la sección actual interpolado con la siguiente.
     const tints = sectionTints[theme]
@@ -280,7 +269,6 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
           castShadow={q.shadows}
         />
       </group>
-      <VisitorBeads presence={presence} theme={theme} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.95, 0]} receiveShadow>
         <planeGeometry args={[14, 14]} />
         <shadowMaterial transparent opacity={theme === 'dark' ? 0.35 : 0.14} />

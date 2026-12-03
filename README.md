@@ -32,7 +32,6 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila.
 - 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
-- 💬 **Libro de visitas**: cada visitante deja una bolita de color (con API en Django REST Framework y moderación previa, o en modo demo sin backend).
 - 🌗 Tema claro/oscuro, sonido opcional y cursor personalizado.
 
 ## Stack
@@ -58,7 +57,7 @@ my-portfolio/
 │       ├── content/          # Textos tipados en es.ts / en.ts + datos de perfil
 │       ├── scene/            # Escena 3D: director, partículas, material, shaders
 │       ├── store/            # Estado global (Zustand): tema, calidad, pausa…
-│       └── lib/              # Utilidades: scroll, WebGL, audio, API del libro de visitas
+│       └── lib/              # Utilidades: scroll, WebGL, audio
 ├── tools/shape-baker/        # Script de Node que muestrea las formas y genera los .bin
 └── docs/adr/                 # Registro de decisiones de arquitectura
 ```
@@ -93,13 +92,6 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Variables de entorno opcionales (copia `apps/web/.env.example` a `apps/web/.env`):
-
-| Variable                  | Para qué sirve                                              |
-| ------------------------- | ----------------------------------------------------------- |
-| `VITE_API_URL`            | URL del backend del libro de visitas. Vacía = modo demo.    |
-| `VITE_TURNSTILE_SITE_KEY` | Clave pública de Cloudflare Turnstile. Vacía = sin captcha. |
-
 ### Scripts
 
 | Comando             | Qué hace                                                           |
@@ -131,7 +123,6 @@ GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pul
 | [0003](docs/adr/0003-instancedmesh-morphing.md)  | Partículas con InstancedMesh y morphing en shader |
 | [0004](docs/adr/0004-formas-precalculadas.md)    | Formas precalculadas y cuantizadas                |
 | [0005](docs/adr/0005-contenido-tipado.md)        | Contenido tipado en TypeScript en lugar de MDX    |
-| [0006](docs/adr/0006-libro-de-visitas-drf.md)    | Libro de visitas con DRF y moderación previa      |
 
 ## Certificaciones
 

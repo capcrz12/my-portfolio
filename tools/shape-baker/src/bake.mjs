@@ -16,7 +16,6 @@ const OUT_BIN = resolve(root, 'apps/web/public/shapes/shapes.bin')
 const OUT_TS = resolve(root, 'apps/web/src/scene/shapes/generated.ts')
 
 const COUNT = 6000
-const SLOTS = 420
 const QUANT = 8000 // Int16 -> rango de ±4.09 unidades con precisión de 1e-4
 const TEX_WIDTH = 128
 // Versión densa solo para el laboratorio de /how-its-built; la home no la descarga.
@@ -291,7 +290,7 @@ function mixColored(name, groups) {
 }
 
 // Ejecuta fn con un generador propio para no alterar la secuencia aleatoria del resto
-// de formas ni la de los huecos del libro de visitas.
+// de formas.
 function isolated(seed, fn) {
   const shared = rand
   rand = mulberry32(seed)
@@ -757,22 +756,6 @@ function paperPlane() {
   return fit(rotate(pts, [0.35, -0.5, 0.18]), 3.3)
 }
 
-// Huecos de la escultura colectiva: puntos separados entre sí, ordenados de abajo arriba
-// para que la escultura "crezca" con cada visita.
-function monogramSlots() {
-  const candidates = sample([part(text('CP', 1.3, 0.4))], 30000)
-  fit(candidates, 2.3, [0, 0.35, 0])
-  const minDist = 0.125
-  const slots = []
-  for (let i = 0; i < candidates.length / 3 && slots.length < SLOTS; i++) {
-    const p = [candidates[i * 3], candidates[i * 3 + 1], candidates[i * 3 + 2]]
-    if (slots.every((s) => (s[0] - p[0]) ** 2 + (s[1] - p[1]) ** 2 + (s[2] - p[2]) ** 2 > minDist ** 2)) {
-      slots.push(p)
-    }
-  }
-  return slots.sort((a, b) => a[1] - b[1]).map((p) => p.map((v) => Math.round(v * 1000) / 1000))
-}
-
 // El orden coincide con el recorrido de la página.
 const SHAPES = {
   pile,
@@ -820,8 +803,7 @@ function bakeAll(count) {
 const rowsPerShape = Math.ceil(COUNT / TEX_WIDTH)
 const labRowsPerShape = Math.ceil(LAB_COUNT / LAB_TEX_WIDTH)
 const data = bakeAll(COUNT)
-const slots = monogramSlots()
-// Después de la pasada normal y de los huecos para no alterar su secuencia aleatoria.
+// Después de la pasada normal para no alterar su secuencia aleatoria.
 const labData = bakeAll(LAB_COUNT)
 
 mkdirSync(dirname(OUT_BIN), { recursive: true })
@@ -843,8 +825,7 @@ export const SHAPE_LAB_COUNT = ${LAB_COUNT}
 export const SHAPE_LAB_TEX_WIDTH = ${LAB_TEX_WIDTH}
 export const SHAPE_LAB_ROWS_PER_SHAPE = ${labRowsPerShape}
 export const SHAPES_LAB_URL = '/shapes/shapes-lab.bin'
-export const GUESTBOOK_SLOTS: ReadonlyArray<readonly [number, number, number]> = ${JSON.stringify(slots)}
 `,
 )
-console.log(`Formas: ${names.length} x ${COUNT} puntos (${(data.byteLength / 1024).toFixed(0)} KB). Huecos: ${slots.length}.`)
+console.log(`Formas: ${names.length} x ${COUNT} puntos (${(data.byteLength / 1024).toFixed(0)} KB).`)
 console.log(`Laboratorio: ${names.length} x ${LAB_COUNT} puntos (${(labData.byteLength / 1024).toFixed(0)} KB).`)
