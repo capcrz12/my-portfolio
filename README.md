@@ -16,8 +16,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 
 </div>
 
-<!-- Captura o GIF de la web: guárdala en docs/preview.webp y descomenta la línea siguiente. -->
-<!-- ![Vista previa del portfolio](docs/preview.webp) -->
+![Vista previa del portfolio: el nombre Carlos Pérez junto a las iniciales C.P hechas de bolitas de arcilla](docs/preview.webp)
 
 > **English summary:** personal portfolio built with React 19, TypeScript and React Three Fiber. Thousands of instanced clay beads morph between pre-baked shapes as you scroll, driven by a pure, tested “scene director” and a GPU vertex shader. All content is real, bilingual HTML (ES/EN); the 3D layer is decorative, adaptive and degrades gracefully without WebGL or with reduced motion.
 
