@@ -5,7 +5,7 @@
 **Miles de bolitas de arcilla que se transforman mientras haces scroll.**
 Portfolio personal de un ingeniero de software full-stack, hecho con React, TypeScript y Three.js.
 
-[**Ver la web**](https://github.com/capcrz12/my-portfolio) · [CV](https://github.com/capcrz12/my-portfolio) · [Cómo está hecho](https://github.com/capcrz12/my-portfolio) · [Decisiones técnicas](docs/adr)
+[**Ver la web**](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es) · [CV](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es/cv) · [Cómo está hecho](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es/how-its-built) · [Decisiones técnicas](docs/adr)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
