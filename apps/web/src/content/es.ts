@@ -15,7 +15,6 @@ export const es: Content = {
       principles: 'Principios',
       stack: 'Stack',
       projects: 'Proyectos',
-      guestbook: 'Libro de visitas',
       contact: 'Contacto',
     },
     skipToContent: 'Saltar al contenido',
@@ -123,7 +122,8 @@ export const es: Content = {
       maintainable: {
         title: 'Mantenibilidad',
         body: 'Primero la estructura, luego el edificio. Tests, documentación de decisiones e integración continua para que el software aguante años de cambios.',
-        proof: 'Este portfolio: tests con Vitest y Playwright, CI y registro de decisiones (ADR).',
+        proof:
+          'Este portfolio: tests con Vitest, CI con GitHub Actions y registro de decisiones (ADR).',
       },
       agile: {
         title: 'Iterar en equipo',
@@ -228,25 +228,6 @@ export const es: Content = {
       },
     },
   },
-  guestbook: {
-    title: 'Libro de visitas',
-    intro:
-      'Deja tu bolita de arcilla. Cada visita se suma a una escultura colectiva que va creciendo poco a poco.',
-    name: 'Nombre',
-    message: 'Mensaje (opcional)',
-    color: 'Color',
-    colors: { terracotta: 'Terracota', sage: 'Salvia', lavender: 'Lavanda', mustard: 'Mostaza' },
-    submit: 'Lanzar mi bolita',
-    sending: 'Lanzando…',
-    thanks: '¡Gracias! Tu bolita ya está en la escultura.',
-    pending: 'Tu bolita aparecerá para todos cuando la revise.',
-    error: 'No se ha podido enviar. Inténtalo de nuevo en un rato.',
-    demoNotice:
-      'Modo demo: el backend no está conectado y tu bolita solo se guarda en este navegador.',
-    count: (n) => (n === 1 ? '1 bolita en la escultura' : `${n} bolitas en la escultura`),
-    recent: 'Últimas visitas',
-    empty: 'Todavía no hay visitas. ¡Sé la primera persona!',
-  },
   contact: {
     title: 'Hablemos',
     intro: '¿Tienes un proyecto, una oferta o simplemente quieres hablar de software? Escríbeme.',
@@ -280,7 +261,7 @@ export const es: Content = {
     sculpture: 'Una escultura abstracta sobre un pedestal.',
     mathShape: 'La expresión f(x).',
     mountains: 'Un relieve de montañas con una ruta.',
-    pedestal: 'Un pedestal para la escultura colectiva.',
+    pedestal: 'Un pedestal de arcilla.',
     paperPlane: 'Un avión de papel.',
   },
   cv: {
@@ -340,13 +321,6 @@ export const es: Content = {
           'Todo el contenido es HTML real. El canvas es decorativo, respeta prefers-reduced-motion y se puede pausar. Sin WebGL, la web sigue funcionando.',
         ],
       },
-      {
-        title: 'Libro de visitas',
-        body: [
-          'Una API en Django REST Framework con moderación previa, limitación de peticiones por IP, filtro de lenguaje y Cloudflare Turnstile.',
-          'Las visitas aprobadas ocupan huecos precalculados sobre el monograma CP, de abajo arriba, así que la escultura crece con cada visita.',
-        ],
-      },
     ],
     architectureTitle: 'Arquitectura',
     adrTitle: 'Registro de decisiones (ADR)',
@@ -367,11 +341,6 @@ export const es: Content = {
         id: '0005',
         title: 'Contenido tipado en TypeScript en lugar de MDX',
         file: '0005-contenido-tipado.md',
-      },
-      {
-        id: '0006',
-        title: 'Libro de visitas con DRF y moderación previa',
-        file: '0006-libro-de-visitas-drf.md',
       },
     ],
   },

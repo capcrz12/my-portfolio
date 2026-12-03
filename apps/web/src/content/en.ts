@@ -15,7 +15,6 @@ export const en: Content = {
       principles: 'Principles',
       stack: 'Stack',
       projects: 'Projects',
-      guestbook: 'Guestbook',
       contact: 'Contact',
     },
     skipToContent: 'Skip to content',
@@ -123,7 +122,7 @@ export const en: Content = {
         title: 'Maintainability',
         body: 'Scaffolding first, then the building. Tests, recorded decisions and continuous integration so software survives years of change.',
         proof:
-          'This portfolio: Vitest and Playwright tests, CI and architecture decision records (ADRs).',
+          'This portfolio: Vitest tests, CI with GitHub Actions and architecture decision records (ADRs).',
       },
       agile: {
         title: 'Iterate as a team',
@@ -226,25 +225,6 @@ export const en: Content = {
       },
     },
   },
-  guestbook: {
-    title: 'Guestbook',
-    intro:
-      'Leave your clay bead. Every visit joins a collective sculpture that grows little by little.',
-    name: 'Name',
-    message: 'Message (optional)',
-    color: 'Colour',
-    colors: { terracotta: 'Terracotta', sage: 'Sage', lavender: 'Lavender', mustard: 'Mustard' },
-    submit: 'Throw my bead',
-    sending: 'Throwing…',
-    thanks: 'Thank you! Your bead is now part of the sculpture.',
-    pending: 'Your bead will appear for everyone once I’ve reviewed it.',
-    error: 'It couldn’t be sent. Please try again in a while.',
-    demoNotice:
-      'Demo mode: the backend isn’t connected, so your bead is only saved in this browser.',
-    count: (n) => (n === 1 ? '1 bead in the sculpture' : `${n} beads in the sculpture`),
-    recent: 'Latest visits',
-    empty: 'No visits yet. Be the first!',
-  },
   contact: {
     title: 'Let’s talk',
     intro: 'Got a project, a role or just want to talk software? Drop me a line.',
@@ -278,7 +258,7 @@ export const en: Content = {
     sculpture: 'An abstract sculpture on a plinth.',
     mathShape: 'The expression f(x).',
     mountains: 'Mountain terrain with a route.',
-    pedestal: 'A plinth for the collective sculpture.',
+    pedestal: 'A clay plinth.',
     paperPlane: 'A paper plane.',
   },
   cv: {
@@ -338,13 +318,6 @@ export const en: Content = {
           'All content is real HTML. The canvas is decorative, respects prefers-reduced-motion and can be paused. Without WebGL the site still works.',
         ],
       },
-      {
-        title: 'Guestbook',
-        body: [
-          'A Django REST Framework API with pre-moderation, per-IP rate limiting, a language filter and Cloudflare Turnstile.',
-          'Approved visits take pre-computed slots on the CP monogram, from the bottom up, so the sculpture grows with every visit.',
-        ],
-      },
     ],
     architectureTitle: 'Architecture',
     adrTitle: 'Architecture decision records (ADR)',
@@ -365,11 +338,6 @@ export const en: Content = {
         id: '0005',
         title: 'Typed TypeScript content instead of MDX',
         file: '0005-contenido-tipado.md',
-      },
-      {
-        id: '0006',
-        title: 'Guestbook with DRF and pre-moderation',
-        file: '0006-libro-de-visitas-drf.md',
       },
     ],
   },

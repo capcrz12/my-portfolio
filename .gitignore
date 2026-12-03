@@ -9,14 +9,6 @@ test-results/
 .env.*
 !.env.example
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-apps/api/db.sqlite3
-apps/api/staticfiles/
-
 # Editor / SO
 .vscode/*
 !.vscode/extensions.json

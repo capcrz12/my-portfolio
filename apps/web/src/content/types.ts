@@ -106,23 +106,6 @@ export interface Content {
     }
     items: Record<ProjectId, ProjectContent>
   }
-  guestbook: {
-    title: string
-    intro: string
-    name: string
-    message: string
-    color: string
-    colors: Record<'terracotta' | 'sage' | 'lavender' | 'mustard', string>
-    submit: string
-    sending: string
-    thanks: string
-    pending: string
-    error: string
-    demoNotice: string
-    count: (n: number) => string
-    recent: string
-    empty: string
-  }
   contact: {
     title: string
     intro: string

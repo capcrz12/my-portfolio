@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import type { SectionId } from '../content/profile'
 import type { Theme } from '../lib/palette'
-import type { Visit } from '../lib/guestbookApi'
 
 export type Quality = 'high' | 'medium' | 'low'
 
@@ -16,9 +15,6 @@ interface ExperienceState {
   sceneReady: boolean
   activeSection: SectionId
   planeLaunchedAt: number | null
-  visits: Visit[]
-  highlightedVisit: Visit['id'] | null
-  launchedVisit: Visit['id'] | null
 
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
@@ -31,9 +27,6 @@ interface ExperienceState {
   setSceneReady: () => void
   setActiveSection: (id: SectionId) => void
   launchPlane: () => void
-  setVisits: (visits: Visit[]) => void
-  addVisit: (visit: Visit) => void
-  highlightVisit: (id: Visit['id'] | null) => void
 }
 
 const initialTheme = (): Theme =>
@@ -55,9 +48,6 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   sceneReady: false,
   activeSection: 'hero',
   planeLaunchedAt: null,
-  visits: [],
-  highlightedVisit: null,
-  launchedVisit: null,
 
   setTheme: (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -73,13 +63,9 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   toggleMold: () => set((s) => ({ mold: !s.mold })),
   togglePaused: () => set((s) => ({ paused: !s.paused })),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
-  lowerQuality: () =>
-    set((s) => ({ quality: s.quality === 'high' ? 'medium' : 'low' })),
+  lowerQuality: () => set((s) => ({ quality: s.quality === 'high' ? 'medium' : 'low' })),
   setLoadProgress: (loadProgress) => set({ loadProgress }),
   setSceneReady: () => set({ sceneReady: true, loadProgress: 1 }),
   setActiveSection: (activeSection) => set({ activeSection }),
   launchPlane: () => set({ planeLaunchedAt: performance.now() }),
-  setVisits: (visits) => set({ visits }),
-  addVisit: (visit) => set((s) => ({ visits: [...s.visits, visit], launchedVisit: visit.id })),
-  highlightVisit: (highlightedVisit) => set({ highlightedVisit }),
 }))

@@ -16,37 +16,51 @@ const ARCHITECTURE: Record<Lang, { title: string; items: string[] }[]> = {
   es: [
     {
       title: 'Frontend · Vercel',
-      items: ['React 19 + TypeScript', 'React Router (/es, /en)', 'Zustand', 'Lenis', 'Tailwind CSS 4'],
+      items: [
+        'React 19 + TypeScript',
+        'React Router (/es, /en)',
+        'Zustand',
+        'Lenis',
+        'Tailwind CSS 4',
+      ],
     },
     {
       title: 'Escena · WebGL2',
-      items: ['React Three Fiber', 'InstancedMesh + onBeforeCompile', 'Formas en DataTexture', 'N8AO + grano'],
+      items: [
+        'React Three Fiber',
+        'InstancedMesh + onBeforeCompile',
+        'Formas en DataTexture',
+        'N8AO + grano',
+      ],
     },
     {
       title: 'Build y calidad',
-      items: ['shape-baker (Node + three)', 'Vite', 'Vitest + Playwright', 'GitHub Actions + Lighthouse CI'],
-    },
-    {
-      title: 'API · Railway',
-      items: ['Django + DRF', 'PostgreSQL', 'Moderación previa', 'Throttling + Turnstile'],
+      items: ['shape-baker (Node + three)', 'Vite', 'Vitest', 'GitHub Actions'],
     },
   ],
   en: [
     {
       title: 'Frontend · Vercel',
-      items: ['React 19 + TypeScript', 'React Router (/es, /en)', 'Zustand', 'Lenis', 'Tailwind CSS 4'],
+      items: [
+        'React 19 + TypeScript',
+        'React Router (/es, /en)',
+        'Zustand',
+        'Lenis',
+        'Tailwind CSS 4',
+      ],
     },
     {
       title: 'Scene · WebGL2',
-      items: ['React Three Fiber', 'InstancedMesh + onBeforeCompile', 'Shapes in a DataTexture', 'N8AO + grain'],
+      items: [
+        'React Three Fiber',
+        'InstancedMesh + onBeforeCompile',
+        'Shapes in a DataTexture',
+        'N8AO + grain',
+      ],
     },
     {
       title: 'Build and quality',
-      items: ['shape-baker (Node + three)', 'Vite', 'Vitest + Playwright', 'GitHub Actions + Lighthouse CI'],
-    },
-    {
-      title: 'API · Railway',
-      items: ['Django + DRF', 'PostgreSQL', 'Pre-moderation', 'Throttling + Turnstile'],
+      items: ['shape-baker (Node + three)', 'Vite', 'Vitest', 'GitHub Actions'],
     },
   ],
 }
@@ -87,7 +101,9 @@ export function HowItsBuiltPage() {
         <Link to={`/${lang}`} className="text-sm underline-offset-4 hover:underline">
           ← {h.back}
         </Link>
-        <h1 className="font-display mt-4 text-5xl font-semibold tracking-tight md:text-6xl">{h.title}</h1>
+        <h1 className="font-display mt-4 text-5xl font-semibold tracking-tight md:text-6xl">
+          {h.title}
+        </h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">{h.intro}</p>
 
         {webgl && (
@@ -105,13 +121,19 @@ export function HowItsBuiltPage() {
                 <dt>{h.panel.frame}</dt>
                 <dd className="text-right tabular-nums">{stats?.frameMs ?? '–'}</dd>
                 <dt>{h.panel.instances}</dt>
-                <dd className="text-right tabular-nums">{stats ? stats.instances.toLocaleString(lang) : '–'}</dd>
+                <dd className="text-right tabular-nums">
+                  {stats ? stats.instances.toLocaleString(lang) : '–'}
+                </dd>
                 <dt>{h.panel.calls}</dt>
                 <dd className="text-right tabular-nums">{stats?.calls ?? '–'}</dd>
                 <dt>{h.panel.triangles}</dt>
-                <dd className="text-right tabular-nums">{stats ? stats.triangles.toLocaleString(lang) : '–'}</dd>
+                <dd className="text-right tabular-nums">
+                  {stats ? stats.triangles.toLocaleString(lang) : '–'}
+                </dd>
                 <dt>{h.panel.points}</dt>
-                <dd className="text-right tabular-nums">{stats ? stats.points.toLocaleString(lang) : '–'}</dd>
+                <dd className="text-right tabular-nums">
+                  {stats ? stats.points.toLocaleString(lang) : '–'}
+                </dd>
               </dl>
             </div>
             <div className="clay-card overflow-hidden p-2">
@@ -136,7 +158,7 @@ export function HowItsBuiltPage() {
 
         <section className="mt-16">
           <h2 className="font-display text-3xl font-semibold">{h.architectureTitle}</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-4">
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {ARCHITECTURE[lang].map((box, i) => (
               <li key={box.title} className="clay-card relative p-5">
                 <p className="font-mono text-xs text-accent">0{i + 1}</p>

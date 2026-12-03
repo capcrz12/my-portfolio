@@ -33,7 +33,7 @@ export function Contact() {
     <Section id="contact" title={t.nav.sections.contact}>
       <Step shape="paperPlane">
         <Card>
-          <Eyebrow>07 · {t.nav.sections.contact}</Eyebrow>
+          <Eyebrow>06 · {t.nav.sections.contact}</Eyebrow>
           <H2>{c.title}</H2>
           <p className="mt-4 leading-relaxed text-fg/90">{c.intro}</p>
           <form onSubmit={submit} className="mt-6 space-y-4">
@@ -73,12 +73,22 @@ export function Contact() {
                 </a>
               </li>
               <li>
-                <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="clay-chip gap-2 !py-2">
+                <a
+                  href={profile.links.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="clay-chip gap-2 !py-2"
+                >
                   <LinkedInIcon /> LinkedIn
                 </a>
               </li>
               <li>
-                <a href={profile.links.github} target="_blank" rel="noreferrer" className="clay-chip gap-2 !py-2">
+                <a
+                  href={profile.links.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="clay-chip gap-2 !py-2"
+                >
                   <GitHubIcon /> GitHub
                 </a>
               </li>

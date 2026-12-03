@@ -11,7 +11,6 @@ import { About } from '../sections/About'
 import { Contact } from '../sections/Contact'
 import { Experience } from '../sections/Experience'
 import { Footer } from '../sections/Footer'
-import { Guestbook } from '../sections/Guestbook'
 import { Hero } from '../sections/Hero'
 import { Principles } from '../sections/Principles'
 import { Projects } from '../sections/Projects'
@@ -57,7 +56,6 @@ export function HomePage() {
         <Principles />
         <Stack />
         <Projects />
-        <Guestbook />
         <Contact />
       </main>
       <Footer />
