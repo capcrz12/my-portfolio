@@ -50,7 +50,8 @@ export function HomePage() {
       ) : (
         <StaticBackdrop />
       )}
-      <main id="main" className="relative z-10">
+      {/* Sin z-index propio: así una capa (las tarjetas de Principios) puede quedar detrás del canvas. */}
+      <main id="main" className="relative">
         <Hero />
         <About />
         <Experience />

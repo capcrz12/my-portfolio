@@ -67,12 +67,21 @@ function StackedPrinciples() {
 /**
  * El scroll vertical desplaza las tarjetas de derecha a izquierda: la sección queda fija
  * (sticky) mientras se recorre su altura, igual a una pantalla por principio.
+ *
+ * Hay dos capas fijas superpuestas:
+ * - Delante del canvas: el título y el indicador, con un hueco reservado para la tarjeta.
+ * - Detrás del canvas (`-z-10`): las tarjetas. Cada una entra desde fuera de la pantalla por la
+ *   derecha, pasa por detrás de las bolitas y sale por la izquierda, también fuera de la pantalla.
  */
 function HorizontalPrinciples() {
   const t = useContent()
   const markers = useRef<(HTMLDivElement | null)[]>([])
+  const cards = useRef<(HTMLDivElement | null)[]>([])
+  const back = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
+  const [railHeight, setRailHeight] = useState(0)
 
   useEffect(() => {
     let frame = 0
@@ -84,17 +93,42 @@ function HorizontalPrinciples() {
         return r ? r.top + r.height / 2 - vh / 2 : 0
       })
       const x = railPosition(offsets)
-      if (rail.current) rail.current.style.transform = `translate3d(${-x * 100}%, 0, 0)`
+      // La capa trasera ocupa todo el ancho de la pantalla y recorta lo que sale de ella
+      // (overflow: clip), así las tarjetas de fuera no generan scroll horizontal.
+      const vw = document.documentElement.clientWidth
+      if (back.current) {
+        const left = back.current.parentElement?.getBoundingClientRect().left ?? 0
+        back.current.style.marginLeft = `${-left}px`
+        back.current.style.width = `${vw}px`
+      }
+      // Coloca las tarjetas justo en el hueco que reserva la capa delantera.
+      if (rail.current && slot.current && back.current) {
+        const s = slot.current.getBoundingClientRect()
+        const b = back.current.getBoundingClientRect()
+        rail.current.style.top = `${s.top - b.top}px`
+        rail.current.style.left = `${s.left - b.left}px`
+        rail.current.style.width = `${s.width}px`
+      }
+      // Un ancho de pantalla entre tarjetas: la siguiente espera fuera, a la derecha.
+      cards.current.forEach((card, i) => {
+        if (card) card.style.transform = `translate3d(${(i - x) * vw}px, 0, 0)`
+      })
       setActive(Math.round(x))
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    const resize = new ResizeObserver(() => {
+      if (rail.current) setRailHeight(rail.current.offsetHeight)
+      schedule()
+    })
+    if (rail.current) resize.observe(rail.current)
     update()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
+      resize.disconnect()
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
@@ -116,19 +150,14 @@ function HorizontalPrinciples() {
             style={{ top: `${i * 100}svh` }}
           />
         ))}
-        <div className="sticky top-0 flex h-svh items-end pb-10 pt-24 md:items-center md:py-28">
+        {/* Capa delantera. El margen negativo la superpone a la trasera. */}
+        <div
+          className="pointer-events-none sticky top-0 flex h-svh items-end pb-10 pt-24 md:items-center md:py-28"
+          style={{ marginBottom: '-100svh' }}
+        >
           <div className="w-full md:max-w-[48%]">
             <Intro />
-            {/* Cada tarjeta lleva su propio margen para la sombra, así las vecinas no asoman por los lados. */}
-            <div className="-m-4 overflow-hidden py-4">
-              <div ref={rail} className="flex will-change-transform">
-                {PRINCIPLE_IDS.map((id, i) => (
-                  <div key={id} className="w-full shrink-0 px-4">
-                    <PrincipleCard id={id} index={i} />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <div ref={slot} style={{ height: railHeight }} />
             <ol className="mt-5 flex gap-2" aria-hidden="true">
               {PRINCIPLE_IDS.map((id, i) => (
                 <li
@@ -139,6 +168,22 @@ function HorizontalPrinciples() {
                 />
               ))}
             </ol>
+          </div>
+        </div>
+        {/* Capa trasera, por detrás del canvas. */}
+        <div ref={back} className="sticky top-0 -z-10 h-svh overflow-clip">
+          <div ref={rail} className="absolute grid">
+            {PRINCIPLE_IDS.map((id, i) => (
+              <div
+                key={id}
+                ref={(el) => {
+                  cards.current[i] = el
+                }}
+                className="will-change-transform [grid-area:1/1]"
+              >
+                <PrincipleCard id={id} index={i} />
+              </div>
+            ))}
           </div>
         </div>
       </div>
