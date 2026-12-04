@@ -1,9 +1,9 @@
 import { PerformanceMonitor } from '@react-three/drei'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer, N8AO, Noise } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { BlendFunction } from 'postprocessing'
-import { Color, Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
+import { Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
 import type { SectionId } from '../content/profile'
 import { playPop } from '../lib/audio'
 import { lerpHex, sectionTints, type Theme } from '../lib/palette'
@@ -129,7 +129,6 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const intro = useRef({ start: performance.now(), done: false })
   const lastSettled = useRef<number | null>(null)
   const lastBg = useRef('')
-  const { scene } = useThree()
 
   const tmp = useMemo(
     () => ({
@@ -137,7 +136,6 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       plane: new Plane(new Vector3(0, 0, 1), 0),
       ndc: new Vector2(),
       hit: new Vector3(),
-      bg: new Color(),
     }),
     [],
   )
@@ -297,14 +295,14 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       }
     }
 
-    // Fondo: tono de la sección actual interpolado con la siguiente.
+    // Fondo: tono de la sección actual interpolado con la siguiente. Se pinta en <html> y el
+    // canvas es transparente, para que haya contenido que pase por detrás de las bolitas.
     const tints = sectionTints[theme]
     const fromSection = shapeSection.current.get(morph.from) ?? 'hero'
     const toSection = shapeSection.current.get(morph.to) ?? fromSection
     const hex = lerpHex(tints[fromSection], tints[toSection], morph.t)
     if (hex !== lastBg.current) {
       lastBg.current = hex
-      scene.background = tmp.bg.set(hex)
       document.documentElement.style.backgroundColor = hex
     }
   })
