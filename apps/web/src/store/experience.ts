@@ -42,8 +42,12 @@ const initialTheme = (): Theme =>
     ? 'dark'
     : 'light'
 
+// En móvil se empieza en calidad media (sombras y AO a media resolución) para que se aprecie el
+// volumen; PerformanceMonitor la baja sola si el dispositivo no llega.
 const initialQuality = (): Quality =>
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+    ? 'medium'
+    : 'high'
 
 export const useExperience = create<ExperienceState>((set, get) => ({
   theme: initialTheme(),

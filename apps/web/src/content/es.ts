@@ -32,6 +32,8 @@ export const es: Content = {
     pause: 'Pausar animación',
     resume: 'Reanudar animación',
     terminal: 'Abrir terminal (Ctrl+K)',
+    readMore: 'Leer más',
+    readLess: 'Ver menos',
     sectionNav: 'Secciones',
   },
   loader: 'Moldeando',

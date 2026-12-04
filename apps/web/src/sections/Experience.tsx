@@ -1,3 +1,4 @@
+import { Expandable } from '../components/Expandable'
 import { ExternalIcon } from '../components/Icons'
 import { useContent } from '../content'
 import type { ShapeName } from '../scene/shapes/generated'
@@ -32,14 +33,16 @@ export function Experience() {
                 </h3>
                 {item.client && <p className="text-sm text-muted">{item.client}</p>}
                 <p className="mt-2 text-fg/90">{item.summary}</p>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-fg/85 marker:text-terracotta">
-                  {item.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-                <div className="mt-3">
-                  <Chips items={item.tech} />
-                </div>
+                <Expandable className="mt-3">
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-fg/85 marker:text-terracotta">
+                    {item.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-3">
+                    <Chips items={item.tech} />
+                  </div>
+                </Expandable>
               </li>
             ))}
           </ol>

@@ -52,6 +52,9 @@ export interface Content {
     resume: string
     sectionNav: string
     terminal: string
+    /** «Leer más» / «Ver menos» de los bloques plegables en móvil. */
+    readMore: string
+    readLess: string
   }
   loader: string
   hero: {
