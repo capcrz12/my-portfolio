@@ -10,7 +10,7 @@ import { lerpHex, sectionTints, type Theme } from '../lib/palette'
 import { coarsePointer, listenPointer, pointer, pointerActive, tilt } from '../lib/pointer'
 import { useExperience } from '../store/experience'
 import { ClayParticles } from './ClayParticles'
-import { createClayUniforms } from './clayMaterial'
+import { createClayUniforms, textBeadScale } from './clayMaterial'
 import {
   measureAnchors,
   resolveMorph,
@@ -120,19 +120,19 @@ interface Remould {
   start: number
 }
 
+/** Progreso del remodelado de un hueco (1 si no se está remodelando). */
+function remouldProgress(slot: number, current: Remould | null, now: number): number {
+  if (!current || current.slot !== slot) return 1
+  return MathUtils.smootherstep((now - current.start) / 1000 / REMOULD_S, 0, 1)
+}
+
 /**
  * Posiciones que se ven ahora en un hueco dinámico. Si ya se estaba remodelando, se interpola
  * entre el hueco auxiliar y el destino, para que un segundo cambio seguido no dé un salto.
  */
-function visibleShape(
-  library: ShapeLibrary,
-  slot: number,
-  current: Remould | null,
-  now: number,
-): Float32Array {
+function visibleShape(library: ShapeLibrary, slot: number, k: number): Float32Array {
   const target = library.positions[slot]!
-  if (!current || current.slot !== slot) return target
-  const k = MathUtils.smootherstep((now - current.start) / 1000 / REMOULD_S, 0, 1)
+  if (k >= 1) return target
   const from = library.positions[SCRATCH_SLOT]!
   return target.map((v, i) => from[i]! + (v - from[i]!) * k)
 }
@@ -184,14 +184,18 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       if (!text || sampled.current[name] === text) continue
       import('./shapes/textShape')
         .then((m) => m.textToPoints(text, library.count))
-        .then((points) => {
-          if (!alive || !points) return
+        .then((shape) => {
+          if (!alive || !shape) return
           sampled.current[name] = text
           // Lo que se ve ahora pasa al hueco auxiliar y las bolitas se remodelan desde ahí.
           const slot = shapeIndex(name)
           const now = performance.now()
-          setScratchShape(library, visibleShape(library, slot, remould.current, now))
-          setDynamicShape(library, name, points)
+          const k = remouldProgress(slot, remould.current, now)
+          const scales = uniforms.uShapeScale.value
+          scales[SCRATCH_SLOT] = scales[SCRATCH_SLOT]! + (scales[slot]! - scales[SCRATCH_SLOT]!) * k
+          scales[slot] = textBeadScale(shape.letterHeight)
+          setScratchShape(library, visibleShape(library, slot, k))
+          setDynamicShape(library, name, shape.points)
           remould.current = { slot, start: now }
           lastSettled.current = SCRATCH_SLOT
         })
@@ -200,7 +204,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
     return () => {
       alive = false
     }
-  }, [company, visitorName, library])
+  }, [company, visitorName, library, uniforms])
 
   const describe = (name: SceneShape): string => {
     if (!isDynamicShape(name)) return labels[name]

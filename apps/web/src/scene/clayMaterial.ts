@@ -20,6 +20,19 @@ import { TOTAL_SHAPES } from './shapes/loadShapes'
 /** Bolitas más pequeñas en las formas de texto, para que las letras finas se lean. */
 const TEXT_BEAD_SCALE = 0.72
 
+/** Altura de letra (en unidades de la escena) de un texto corto como «ANA», que ya se lee bien. */
+const TEXT_REF_LETTER_HEIGHT = 1
+
+/**
+ * Escala de bolita para un texto: cuanto más largo, más pequeñas son sus letras y más pequeñas
+ * tienen que ser las bolitas para que el trazo no se convierta en un bulto. El exponente (< 1)
+ * evita que queden huecos, porque el número de bolitas es el mismo.
+ */
+export function textBeadScale(letterHeight: number): number {
+  const ratio = Math.min(1, letterHeight / TEXT_REF_LETTER_HEIGHT)
+  return TEXT_BEAD_SCALE * Math.max(0.4, Math.pow(ratio, 0.75))
+}
+
 /** Escala del tamaño de bolita por forma; las que no aparecen usan 1. */
 const SHAPE_BEAD_SCALE: Partial<Record<ShapeName, number>> = {
   desk: 0.85,
