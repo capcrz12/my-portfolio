@@ -7,7 +7,7 @@ import { Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } f
 import type { SectionId } from '../content/profile'
 import { playPop } from '../lib/audio'
 import { lerpHex, sectionTints, type Theme } from '../lib/palette'
-import { listenPointer, pointer, pointerActive } from '../lib/pointer'
+import { coarsePointer, listenPointer, pointer, pointerActive, tilt } from '../lib/pointer'
 import { useExperience } from '../store/experience'
 import { ClayParticles } from './ClayParticles'
 import { createClayUniforms } from './clayMaterial'
@@ -168,6 +168,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   )
 
   const pileIdx = shapeIndex('pile')
+  const touch = useMemo(coarsePointer, [])
   const company = useExperience((s) => s.company)
   const visitorName = useExperience((s) => s.visitorName)
   const texts: Record<DynamicShape, string | null> = { company, visitor: visitorName }
@@ -316,15 +317,18 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       g.position.x = MathUtils.damp(g.position.x, tx, 4, delta)
       g.position.y = MathUtils.damp(g.position.y, ty, 4, delta)
       g.scale.setScalar(MathUtils.damp(g.scale.x, ts, 4, delta))
-      const px = still ? 0 : pointer.x
-      const py = still ? 0 : pointer.y
+      // En táctil, el giro sale del giroscopio y la peana gira más, para que se note el 3D.
+      const gyro = touch && tilt.active
+      const px = still ? 0 : gyro ? tilt.x : touch ? 0 : pointer.x
+      const py = still ? 0 : gyro ? tilt.y : touch ? 0 : pointer.y
+      const sway = touch ? 0.5 : 0.12
       g.rotation.y = MathUtils.damp(
         g.rotation.y,
-        Math.sin(u.uTime.value * 0.25) * 0.12 + px * 0.12,
+        Math.sin(u.uTime.value * 0.25) * sway + px * (touch ? 0.45 : 0.12),
         3,
         delta,
       )
-      g.rotation.x = MathUtils.damp(g.rotation.x, -py * 0.06, 3, delta)
+      g.rotation.x = MathUtils.damp(g.rotation.x, -py * (touch ? 0.25 : 0.06), 3, delta)
     }
 
     // Puntero en el espacio local de las partículas.

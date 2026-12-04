@@ -32,6 +32,8 @@ export const en: Content = {
     pause: 'Pause animation',
     resume: 'Resume animation',
     terminal: 'Open terminal (Ctrl+K)',
+    readMore: 'Read more',
+    readLess: 'Show less',
     sectionNav: 'Sections',
   },
   loader: 'Moulding',

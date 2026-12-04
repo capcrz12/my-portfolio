@@ -1,3 +1,4 @@
+import { Expandable } from '../components/Expandable'
 import { useContent } from '../content'
 import { Card, Eyebrow, H2, Section, Step } from './layout'
 
@@ -23,9 +24,12 @@ export function About() {
             </div>
           </div>
           <div className="mt-6 space-y-4 leading-relaxed text-fg/90">
-            {t.about.paragraphs.map((p) => (
-              <p key={p.slice(0, 24)}>{p}</p>
-            ))}
+            <p>{t.about.paragraphs[0]}</p>
+            <Expandable className="space-y-4">
+              {t.about.paragraphs.slice(1).map((p) => (
+                <p key={p.slice(0, 24)}>{p}</p>
+              ))}
+            </Expandable>
           </div>
           <div className="mt-6 flex flex-wrap gap-2 text-sm">
             <span className="clay-chip">{t.about.location}</span>
