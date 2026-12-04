@@ -541,4 +541,10 @@ export const es: Content = {
     body: 'La página que buscas se ha deshecho en bolitas.',
     back: 'Volver al inicio',
   },
+  error: {
+    title: 'Algo se ha desmoronado',
+    body: 'Ha fallado algo inesperado al cargar la página. Recargar suele bastar.',
+    reload: 'Recargar',
+    home: 'Ir al inicio',
+  },
 }

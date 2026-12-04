@@ -205,4 +205,6 @@ export interface Content {
     adrs: { id: string; title: string; file: string }[]
   }
   notFound: { title: string; body: string; back: string }
+  /** Página de error de las rutas: un fallo inesperado al pintar o al navegar. */
+  error: { title: string; body: string; reload: string; home: string }
 }

@@ -6,6 +6,7 @@ import { analyticsUrl } from './lib/analytics'
 import { useExperience } from './store/experience'
 import { HomePage } from './pages/HomePage'
 import { Layout } from './pages/Layout'
+import { ErrorPage } from './pages/ErrorPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 // Las páginas secundarias se descargan solo al visitarlas (leva, el laboratorio…).
@@ -28,10 +29,11 @@ const projectRoutes = Object.values(PROJECTS_SEGMENT).map((segment) => ({
 }))
 
 const router = createBrowserRouter([
-  { path: '/', element: <Navigate to={`/${detectLang()}`} replace /> },
+  { path: '/', element: <Navigate to={`/${detectLang()}`} replace />, errorElement: <ErrorPage /> },
   {
     path: '/:lang',
     element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
       {
@@ -54,7 +56,7 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
+  { path: '*', element: <NotFoundPage />, errorElement: <ErrorPage /> },
 ])
 
 export function App() {
