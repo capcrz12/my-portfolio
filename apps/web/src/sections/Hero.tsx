@@ -4,15 +4,19 @@ import { ArrowIcon } from '../components/Icons'
 import { useContent, useLang } from '../content'
 import { profile } from '../content/profile'
 import { scrollToId } from '../lib/scroll'
+import { useExperience } from '../store/experience'
 import { Section, Step } from './layout'
 
 export function Hero() {
   const t = useContent()
   const lang = useLang()
+  const company = useExperience((s) => s.company)
   return (
     <Section id="hero" title={t.nav.sections.hero}>
-      <Step shape="initials">
-        <p className="fade-up mb-4 text-lg text-muted">{t.hero.greeting}</p>
+      <Step shape={company ? 'company' : 'initials'}>
+        <p className="fade-up mb-4 text-lg text-muted">
+          {company ? t.hero.personalGreeting(company) : t.hero.greeting}
+        </p>
         <h1 className="font-display text-6xl font-semibold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
           <AnimatedHeadline text={profile.name} />
         </h1>

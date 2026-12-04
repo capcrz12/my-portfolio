@@ -17,6 +17,9 @@ import {
 } from './shapes/generated'
 import { TOTAL_SHAPES } from './shapes/loadShapes'
 
+/** Bolitas más pequeñas en las formas de texto, para que las letras finas se lean. */
+const TEXT_BEAD_SCALE = 0.72
+
 /** Escala del tamaño de bolita por forma; las que no aparecen usan 1. */
 const SHAPE_BEAD_SCALE: Partial<Record<ShapeName, number>> = {
   desk: 0.85,
@@ -65,7 +68,9 @@ export function createClayUniforms(): ClayUniforms {
     uPointerRadius: { value: 0.55 },
     uBeadSize: { value: 0.048 },
     uShapeScale: {
-      value: Array.from({ length: TOTAL_SHAPES }, (_, i) => SHAPE_BEAD_SCALE[SHAPE_NAMES[i]!] ?? 1),
+      value: Array.from({ length: TOTAL_SHAPES }, (_, i) =>
+        i < SHAPE_NAMES.length ? (SHAPE_BEAD_SCALE[SHAPE_NAMES[i]!] ?? 1) : TEXT_BEAD_SCALE,
+      ),
     },
     uSpringFreq: { value: 9 },
     uSpringDamp: { value: 6 },

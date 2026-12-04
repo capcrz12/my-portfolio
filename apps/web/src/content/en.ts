@@ -35,6 +35,8 @@ export const en: Content = {
   loader: 'Moulding',
   hero: {
     greeting: 'Hi, I’m',
+    personalGreeting: (company) => `Hi, ${company} team 👋 I’m`,
+    forCompany: (company) => `for ${company}`,
     role: 'Full-stack software engineer',
     degree: 'Computer engineer · Software Engineering track',
     tagline: 'Software that scales, lasts and reads well.',

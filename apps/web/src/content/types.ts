@@ -54,6 +54,10 @@ export interface Content {
   loader: string
   hero: {
     greeting: string
+    /** Saludo del enlace personalizado (?para=Acme). */
+    personalGreeting: (company: string) => string
+    /** Sufijo del título de la página con enlace personalizado. */
+    forCompany: (company: string) => string
     role: string
     degree: string
     tagline: string

@@ -35,6 +35,16 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
 - 🌗 Tema claro/oscuro, sonido opcional y cursor personalizado.
 
+## Enlace personalizado para candidaturas
+
+Añade `?para=Empresa` (o `?for=Company` en inglés) a cualquier URL de la web:
+
+```text
+https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es?para=Acme
+```
+
+El hero saluda al equipo («Hola, equipo de Acme 👋»), las bolitas forman el nombre de la empresa y el título de la pestaña lo menciona. Se mantiene durante la visita aunque se cambie de idioma o de página; `?para=` vacío lo quita.
+
 ## Stack
 
 | Área            | Tecnologías                                                            |

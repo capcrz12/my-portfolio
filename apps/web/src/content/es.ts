@@ -35,6 +35,8 @@ export const es: Content = {
   loader: 'Moldeando',
   hero: {
     greeting: 'Hola, soy',
+    personalGreeting: (company) => `Hola, equipo de ${company} 👋 Soy`,
+    forCompany: (company) => `para ${company}`,
     role: 'Ingeniero de software full-stack',
     degree: 'Ingeniero informático · mención en Ingeniería del Software',
     tagline: 'Software que escala, se mantiene y se entiende.',

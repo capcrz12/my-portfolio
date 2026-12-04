@@ -21,7 +21,9 @@ const STYLE = {
 }
 const SIZE = 1.2
 const DEPTH = 0.4
-const LINE_HEIGHT = 1.45
+const LINE_HEIGHT = 1.75
+/** Espacio extra entre letras, en unidades de la fuente (SIZE = 1.2). */
+const TRACKING = 0.16
 /** Tamaño final, igual que fit(pts, 3.3) de las iniciales. */
 const EXTENT = 3.3
 
@@ -38,24 +40,31 @@ function loadFont(): Promise<Font> {
   return fontPromise
 }
 
-/** Texto limpio que se puede moldear con la fuente (o '' si no queda nada). */
+/**
+ * Texto tal como se moldea: en mayúsculas (hechas de bolitas, las minúsculas pegadas se leen
+ * mal) y solo con caracteres que tiene la fuente. '' si no queda nada.
+ */
 export async function cleanClayText(text: string): Promise<string> {
   const font = await loadFont()
-  return normalizeClayText(text, (c) => c in font.data.glyphs)
+  return normalizeClayText(text.toLocaleUpperCase(), (c) => c in font.data.glyphs)
 }
 
 /** Devuelve `count` puntos (xyz) sobre la superficie del texto, o null si no hay nada que moldear. */
 export async function textToPoints(text: string, count: number): Promise<Float32Array | null> {
   const font = await loadFont()
-  const lines = splitClayLines(normalizeClayText(text, (c) => c in font.data.glyphs))
+  const lines = splitClayLines(await cleanClayText(text))
   if (lines.length === 0) return null
 
-  const parts = lines.map((line, i) => {
-    const g = new TextGeometry(line, { ...STYLE, font, size: SIZE, depth: DEPTH })
-    g.center()
-    g.translate(0, ((lines.length - 1) / 2 - i) * LINE_HEIGHT, 0)
-    for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name)
-    return g
+  const parts = lines.flatMap((line, i) => {
+    const glyphs = layoutLine(font, line)
+    const width = glyphs.at(-1)?.end ?? 0
+    const y = ((lines.length - 1) / 2 - i) * LINE_HEIGHT
+    return glyphs.map(({ char, x }) => {
+      const g = new TextGeometry(char, { ...STYLE, font, size: SIZE, depth: DEPTH })
+      g.translate(x - width / 2, y - SIZE / 2, -DEPTH / 2)
+      for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name)
+      return g
+    })
   })
   const merged = mergeGeometries(parts)
   parts.forEach((g) => g.dispose())
@@ -72,6 +81,22 @@ export async function textToPoints(text: string, count: number): Promise<Float32
   }
   merged.dispose()
   return fit(out)
+}
+
+/**
+ * Posición x de cada letra de una línea con espaciado extra (TRACKING): con TextGeometry de la
+ * línea entera las letras quedan demasiado juntas una vez convertidas en bolitas.
+ */
+function layoutLine(font: Font, line: string): { char: string; x: number; end: number }[] {
+  const scale = SIZE / font.data.resolution
+  const out: { char: string; x: number; end: number }[] = []
+  let x = 0
+  for (const char of line) {
+    const advance = (font.data.glyphs[char]?.ha ?? font.data.resolution * 0.3) * scale
+    if (char !== ' ') out.push({ char, x, end: x + advance })
+    x += advance + TRACKING
+  }
+  return out
 }
 
 /** Centra los puntos y los escala para que la dimensión mayor mida EXTENT (como fit() del baker). */
