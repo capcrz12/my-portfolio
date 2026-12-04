@@ -150,40 +150,44 @@ function HorizontalPrinciples() {
             style={{ top: `${i * 100}svh` }}
           />
         ))}
-        {/* Capa delantera. El margen negativo la superpone a la trasera. */}
-        <div
-          className="pointer-events-none sticky top-0 flex h-svh items-end pb-10 pt-24 md:items-center md:py-28"
-          style={{ marginBottom: '-100svh' }}
-        >
-          <div className="w-full md:max-w-[48%]">
-            <Intro />
-            <div ref={slot} style={{ height: railHeight }} />
-            <ol className="mt-5 flex gap-2" aria-hidden="true">
-              {PRINCIPLE_IDS.map((id, i) => (
-                <li
-                  key={id}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === active ? 'w-8 bg-terracotta' : 'w-3 bg-fg/20'
-                  }`}
-                />
-              ))}
-            </ol>
+        {/*
+          Cada capa va en su propio contenedor absoluto de toda la altura (sin z-index, para no
+          crear un contexto de apilamiento): así ambas dejan de estar fijas a la vez al final.
+        */}
+        <div className="absolute inset-0">
+          <div className="pointer-events-none sticky top-0 flex h-svh items-end pb-10 pt-24 md:items-center md:py-28">
+            <div className="w-full md:max-w-[48%]">
+              <Intro />
+              <div ref={slot} style={{ height: railHeight }} />
+              <ol className="mt-5 flex gap-2" aria-hidden="true">
+                {PRINCIPLE_IDS.map((id, i) => (
+                  <li
+                    key={id}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i === active ? 'w-8 bg-terracotta' : 'w-3 bg-fg/20'
+                    }`}
+                  />
+                ))}
+              </ol>
+            </div>
           </div>
         </div>
         {/* Capa trasera, por detrás del canvas. */}
-        <div ref={back} className="sticky top-0 -z-10 h-svh overflow-clip">
-          <div ref={rail} className="absolute grid">
-            {PRINCIPLE_IDS.map((id, i) => (
-              <div
-                key={id}
-                ref={(el) => {
-                  cards.current[i] = el
-                }}
-                className="will-change-transform [grid-area:1/1]"
-              >
-                <PrincipleCard id={id} index={i} />
-              </div>
-            ))}
+        <div className="absolute inset-0">
+          <div ref={back} className="sticky top-0 -z-10 h-svh overflow-clip">
+            <div ref={rail} className="absolute grid">
+              {PRINCIPLE_IDS.map((id, i) => (
+                <div
+                  key={id}
+                  ref={(el) => {
+                    cards.current[i] = el
+                  }}
+                  className="will-change-transform [grid-area:1/1]"
+                >
+                  <PrincipleCard id={id} index={i} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
