@@ -31,7 +31,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - ♿ **HTML primero**: todo el contenido es HTML semántico. Sin WebGL hay un fondo estático, se respeta `prefers-reduced-motion` y la animación se puede pausar.
 - 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila.
 - ✉️ **Formulario de contacto** que envía el mensaje directamente al correo con [Web3Forms](https://web3forms.com), sin backend propio.
-- ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `clay <texto>`… (y algún huevo de pascua).
+- ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `clay <texto>`… (y algún easter egg).
 - 🔤 **Tu nombre en arcilla**: escribe un texto y las bolitas lo moldean; el enlace se puede compartir.
 - 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.

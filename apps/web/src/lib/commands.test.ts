@@ -44,7 +44,7 @@ describe('terminal', () => {
     ])
   })
 
-  it('tiene su huevo de pascua y avisa de los comandos desconocidos', () => {
+  it('tiene su easter egg y avisa de los comandos desconocidos', () => {
     expect(runCommand('sudo hire carlos', ctx).actions).toEqual([{ type: 'hire' }])
     const unknown = runCommand('rm -rf /', ctx)
     expect(unknown.actions).toEqual([])
