@@ -27,6 +27,7 @@ export const sectionTints: Record<Theme, Record<SectionId, string>> = {
     principles: '#F4EAE4',
     stack: '#EEEFE6',
     projects: '#F3ECE2',
+    play: '#F4E9E2',
     contact: '#F3EDE4',
   },
   dark: {
@@ -36,6 +37,7 @@ export const sectionTints: Record<Theme, Record<SectionId, string>> = {
     principles: '#221B19',
     stack: '#1C1E1A',
     projects: '#201C17',
+    play: '#221A18',
     contact: '#1F1B18',
   },
 }

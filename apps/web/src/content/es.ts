@@ -15,6 +15,7 @@ export const es: Content = {
       principles: 'Principios',
       stack: 'Stack',
       projects: 'Proyectos',
+      play: 'Juega',
       contact: 'Contacto',
     },
     skipToContent: 'Saltar al contenido',
@@ -229,6 +230,18 @@ export const es: Content = {
         outcome: 'Proyecto defendido como Trabajo Fin de Grado en 2024.',
       },
     },
+  },
+  play: {
+    title: 'Tu nombre en arcilla',
+    intro:
+      'Escribe tu nombre (o el de quien quieras) y mira cómo las bolitas lo moldean. Después puedes compartir el enlace.',
+    label: 'Texto',
+    placeholder: 'Tu nombre',
+    submit: 'Moldear',
+    copy: 'Copiar enlace',
+    copied: '¡Enlace copiado!',
+    copyFallback: 'Copia este enlace:',
+    noWebgl: 'Tu navegador no permite la escena 3D, así que aquí va en letras normales.',
   },
   contact: {
     title: 'Hablemos',

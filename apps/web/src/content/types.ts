@@ -110,6 +110,17 @@ export interface Content {
     }
     items: Record<ProjectId, ProjectContent>
   }
+  play: {
+    title: string
+    intro: string
+    label: string
+    placeholder: string
+    submit: string
+    copy: string
+    copied: string
+    copyFallback: string
+    noWebgl: string
+  }
   contact: {
     title: string
     intro: string
