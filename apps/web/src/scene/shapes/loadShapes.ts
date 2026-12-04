@@ -45,8 +45,51 @@ const LAB_SOURCE: ShapeSource = {
   rowsPerShape: SHAPE_LAB_ROWS_PER_SHAPE,
 }
 
-export function shapeIndex(name: ShapeName): number {
-  return SHAPE_NAMES.indexOf(name)
+/**
+ * Formas que se generan en el navegador a partir de un texto (ver textShape.ts):
+ * `company` para el enlace personalizado y `visitor` para «tu nombre en arcilla».
+ * Ocupan huecos extra al final de la textura, después de las formas precalculadas.
+ */
+export const DYNAMIC_SHAPES = ['company', 'visitor'] as const
+export type DynamicShape = (typeof DYNAMIC_SHAPES)[number]
+export type SceneShape = ShapeName | DynamicShape
+export const TOTAL_SHAPES = SHAPE_NAMES.length + DYNAMIC_SHAPES.length
+
+export function isDynamicShape(name: string): name is DynamicShape {
+  return (DYNAMIC_SHAPES as readonly string[]).includes(name)
+}
+
+export function shapeIndex(name: SceneShape): number {
+  return isDynamicShape(name)
+    ? SHAPE_NAMES.length + DYNAMIC_SHAPES.indexOf(name)
+    : SHAPE_NAMES.indexOf(name)
+}
+
+export function shapeAt(index: number): SceneShape | undefined {
+  return SHAPE_NAMES[index] ?? DYNAMIC_SHAPES[index - SHAPE_NAMES.length]
+}
+
+/** Color de textura que indica «usa la paleta de cada bolita» (el shader lo detecta con w < 0). */
+const BEAD_PALETTE = -1
+
+/** Escribe las posiciones de una forma dinámica en la textura (en la GPU en el siguiente frame). */
+export function setDynamicShape(
+  library: ShapeLibrary,
+  name: DynamicShape,
+  points: Float32Array,
+): void {
+  const { count, texWidth: width, rowsPerShape } = library
+  const slot = shapeIndex(name)
+  const data = library.texture.image.data as Float32Array
+  for (let i = 0; i < count; i++) {
+    const texel = (slot * rowsPerShape * width + i) * 4
+    data[texel] = points[i * 3]!
+    data[texel + 1] = points[i * 3 + 1]!
+    data[texel + 2] = points[i * 3 + 2]!
+    data[texel + 3] = BEAD_PALETTE
+  }
+  library.positions[slot] = points.slice(0, count * 3)
+  library.texture.needsUpdate = true
 }
 
 const pending = new Map<string, Promise<ShapeLibrary>>()
@@ -69,7 +112,10 @@ export function loadLabShapes(onProgress?: (p: number) => void): Promise<ShapeLi
   return load(LAB_SOURCE, onProgress)
 }
 
-async function download(source: ShapeSource, onProgress?: (p: number) => void): Promise<ArrayBuffer> {
+async function download(
+  source: ShapeSource,
+  onProgress?: (p: number) => void,
+): Promise<ArrayBuffer> {
   const res = await fetch(source.url)
   if (!res.ok || !res.body) throw new Error(`No se pudieron cargar las formas (${res.status})`)
   const total = SHAPE_NAMES.length * source.count * (3 * 2 + 1)
@@ -91,7 +137,7 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
   const positionBytes = SHAPE_NAMES.length * count * 3 * 2
   const raw = new Int16Array(buffer, 0, positionBytes / 2)
   const colorIndex = new Uint8Array(buffer, positionBytes)
-  const height = rowsPerShape * SHAPE_NAMES.length
+  const height = rowsPerShape * TOTAL_SHAPES
   const data = new Float32Array(width * height * 4)
   const positions: Float32Array[] = []
 
@@ -110,6 +156,20 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
       data[texel + 3] = palette[colorIndex[s * count + i]!]!
     }
     positions.push(pos)
+  })
+
+  // Huecos dinámicos: hasta que se escriba un texto, muestran las iniciales con los colores de las bolitas.
+  const initials = positions[SHAPE_NAMES.indexOf('initials')]!
+  DYNAMIC_SHAPES.forEach((_, d) => {
+    const s = SHAPE_NAMES.length + d
+    for (let i = 0; i < count; i++) {
+      const texel = (s * rowsPerShape * width + i) * 4
+      data[texel] = initials[i * 3]!
+      data[texel + 1] = initials[i * 3 + 1]!
+      data[texel + 2] = initials[i * 3 + 2]!
+      data[texel + 3] = BEAD_PALETTE
+    }
+    positions.push(initials.slice())
   })
 
   const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)

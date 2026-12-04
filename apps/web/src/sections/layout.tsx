@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { ShapeName } from '../scene/shapes/generated'
+import type { SceneShape } from '../scene/shapes/loadShapes'
 import type { SectionId } from '../content/profile'
 
 export function Section({
@@ -12,7 +12,12 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <section id={id} aria-label={title} tabIndex={-1} className="relative mx-auto max-w-6xl px-5 md:px-8">
+    <section
+      id={id}
+      aria-label={title}
+      tabIndex={-1}
+      className="relative mx-auto max-w-6xl px-5 md:px-8"
+    >
       {children}
     </section>
   )
@@ -24,7 +29,7 @@ export function Step({
   children,
   className = '',
 }: {
-  shape?: ShapeName
+  shape?: SceneShape
   children: ReactNode
   className?: string
 }) {

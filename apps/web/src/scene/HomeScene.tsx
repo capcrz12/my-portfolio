@@ -21,8 +21,18 @@ import {
 } from './director'
 import { beadSizeFor, QUALITY } from './quality'
 import { SceneLights } from './SceneLights'
-import { SHAPE_NAMES, type ShapeName } from './shapes/generated'
-import { loadShapes, shapeIndex, type ShapeLibrary } from './shapes/loadShapes'
+import type { ShapeName } from './shapes/generated'
+import {
+  DYNAMIC_SHAPES,
+  isDynamicShape,
+  loadShapes,
+  setDynamicShape,
+  shapeAt,
+  shapeIndex,
+  type DynamicShape,
+  type SceneShape,
+  type ShapeLibrary,
+} from './shapes/loadShapes'
 
 const FALL_S = 1.8
 const INTRO_DELAY_S = 2.0
@@ -32,9 +42,10 @@ const PLANE_REFALL_S = 1.6
 
 interface HomeSceneProps {
   labels: Record<ShapeName, string>
+  shapeText: (text: string) => string
 }
 
-export default function HomeScene({ labels }: HomeSceneProps) {
+export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
   const [library, setLibrary] = useState<ShapeLibrary | null>(null)
   const quality = useExperience((s) => s.quality)
   const theme = useExperience((s) => s.theme)
@@ -73,7 +84,15 @@ export default function HomeScene({ labels }: HomeSceneProps) {
       >
         <PerformanceMonitor onDecline={lowerQuality} flipflops={3} />
         <SceneLights theme={theme} shadows={q.shadows} />
-        {library && <Stage library={library} theme={theme} labels={labels} labelTarget={wrapper} />}
+        {library && (
+          <Stage
+            library={library}
+            theme={theme}
+            labels={labels}
+            shapeText={shapeText}
+            labelTarget={wrapper}
+          />
+        )}
         {q.ao && (
           <EffectComposer multisampling={4} enableNormalPass={false}>
             <N8AO
@@ -95,10 +114,11 @@ interface StageProps {
   library: ShapeLibrary
   theme: Theme
   labels: Record<ShapeName, string>
+  shapeText: (text: string) => string
   labelTarget: RefObject<HTMLDivElement | null>
 }
 
-function Stage({ library, theme, labels, labelTarget }: StageProps) {
+function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const quality = useExperience((s) => s.quality)
   const q = QUALITY[quality]
   const uniforms = useMemo(createClayUniforms, [])
@@ -123,6 +143,34 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
   )
 
   const pileIdx = shapeIndex('pile')
+  const company = useExperience((s) => s.company)
+  const visitorName = useExperience((s) => s.visitorName)
+  const texts: Record<DynamicShape, string | null> = { company, visitor: visitorName }
+
+  // Formas de texto: se muestrean en el navegador al cambiar el texto (ver textShape.ts).
+  useEffect(() => {
+    let alive = true
+    const pending: Record<DynamicShape, string | null> = { company, visitor: visitorName }
+    for (const name of DYNAMIC_SHAPES) {
+      const text = pending[name]
+      if (!text) continue
+      import('./shapes/textShape')
+        .then((m) => m.textToPoints(text, library.count))
+        .then((points) => {
+          if (alive && points) setDynamicShape(library, name, points)
+        })
+        .catch((err: unknown) => console.error(err))
+    }
+    return () => {
+      alive = false
+    }
+  }, [company, visitorName, library])
+
+  const describe = (name: SceneShape): string => {
+    if (!isDynamicShape(name)) return labels[name]
+    const text = texts[name]
+    return text ? shapeText(text) : labels.initials
+  }
 
   useEffect(() => {
     uniforms.uBeadSize.value = beadSizeFor(q.count)
@@ -139,7 +187,7 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
     const measure = () => {
       const map = new Map<number, SectionId>()
       const items = Array.from(document.querySelectorAll<HTMLElement>('[data-shape]')).map((el) => {
-        const shape = shapeIndex(el.dataset.shape as ShapeName)
+        const shape = shapeIndex(el.dataset.shape as SceneShape)
         const section = el.closest('section')?.id as SectionId | undefined
         if (section) map.set(shape, section)
         const r = el.getBoundingClientRect()
@@ -152,9 +200,13 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(document.body)
+    // Una sección puede cambiar de forma sin cambiar de tamaño (p. ej. el hero con ?para=).
+    const mo = new MutationObserver(measure)
+    mo.observe(document.body, { subtree: true, childList: true, attributeFilter: ['data-shape'] })
     window.addEventListener('resize', measure)
     return () => {
       ro.disconnect()
+      mo.disconnect()
       window.removeEventListener('resize', measure)
     }
   }, [])
@@ -204,8 +256,8 @@ function Stage({ library, theme, labels, labelTarget }: StageProps) {
         playPop(0.85 + (settled % 5) * 0.08)
       }
       lastSettled.current = settled
-      const name = SHAPE_NAMES[settled]
-      if (name) labelTarget.current?.setAttribute('aria-label', labels[name])
+      const name = shapeAt(settled)
+      if (name) labelTarget.current?.setAttribute('aria-label', describe(name))
     }
 
     // Colocación: a la derecha del texto en pantallas anchas, arriba en móvil.

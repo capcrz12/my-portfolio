@@ -264,6 +264,7 @@ export const en: Content = {
     pedestal: 'A clay plinth.',
     paperPlane: 'A paper plane.',
   },
+  shapeText: (text) => `The word “${text}” made of clay beads.`,
   cv: {
     title: 'Résumé',
     print: 'Download PDF',
