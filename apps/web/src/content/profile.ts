@@ -20,6 +20,7 @@ export const SECTION_IDS = [
   'principles',
   'stack',
   'projects',
+  'play',
   'contact',
 ] as const
 export type SectionId = (typeof SECTION_IDS)[number]

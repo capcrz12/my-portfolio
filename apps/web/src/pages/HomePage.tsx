@@ -12,6 +12,7 @@ import { Contact } from '../sections/Contact'
 import { Experience } from '../sections/Experience'
 import { Footer } from '../sections/Footer'
 import { Hero } from '../sections/Hero'
+import { Play } from '../sections/Play'
 import { Principles } from '../sections/Principles'
 import { Projects } from '../sections/Projects'
 import { Stack } from '../sections/Stack'
@@ -56,6 +57,7 @@ export function HomePage() {
         <Principles />
         <Stack />
         <Projects />
+        <Play />
         <Contact />
       </main>
       <Footer />
