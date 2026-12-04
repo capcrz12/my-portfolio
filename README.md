@@ -47,6 +47,10 @@ https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es?para=Acme
 
 El hero saluda al equipo («Hola, equipo de Acme 👋»), las bolitas forman el nombre de la empresa y el título de la pestaña lo menciona. Se mantiene durante la visita aunque se cambie de idioma o de página; `?para=` vacío lo quita.
 
+### Analítica
+
+[Vercel Web Analytics](https://vercel.com/docs/analytics) (sin cookies) cuenta las visitas. Antes de enviar cada una, `src/lib/analytics.ts` quita los nombres que escriben los visitantes (`?nombre=`) y convierte `?para=Acme` en la ruta `/para/acme`, así que en el panel se ve qué empresas han abierto su enlace personalizado.
+
 ## Stack
 
 | Área            | Tecnologías                                                            |
