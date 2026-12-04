@@ -8,17 +8,27 @@
     <meta name="author" content="Carlos Pérez Cruz" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Carlos Pérez" />
-    <!-- Valores por defecto para quien no ejecuta JavaScript (LinkedIn, WhatsApp, Slack…). Seo.tsx los afina por página. -->
+    <!-- Valores por defecto para quien no ejecuta JavaScript (LinkedIn, WhatsApp, Slack…). Seo.tsx los afina por página: los marcados con data-default se quitan al arrancar (main.tsx) para no duplicarlos. -->
     <meta
+      data-default
       name="description"
       content="Portfolio de Carlos Pérez, ingeniero informático especializado en ingeniería del software. Aplicaciones web full-stack con React, TypeScript, Django REST Framework y Three.js."
     />
-    <meta property="og:title" content="Carlos Pérez · Ingeniero de software full-stack" />
     <meta
+      data-default
+      property="og:title"
+      content="Carlos Pérez · Ingeniero de software full-stack"
+    />
+    <meta
+      data-default
       property="og:description"
       content="Portfolio de Carlos Pérez, ingeniero informático especializado en ingeniería del software. Aplicaciones web full-stack con React, TypeScript, Django REST Framework y Three.js."
     />
-    <meta property="og:url" content="https://my-portfolio-six-tau-q3sbwm095p.vercel.app/" />
+    <meta
+      data-default
+      property="og:url"
+      content="https://my-portfolio-six-tau-q3sbwm095p.vercel.app/"
+    />
     <meta property="og:image" content="https://my-portfolio-six-tau-q3sbwm095p.vercel.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -32,7 +42,7 @@
       content="https://my-portfolio-six-tau-q3sbwm095p.vercel.app/og.jpg"
     />
     <link rel="preload" href="/shapes/shapes.bin" as="fetch" crossorigin />
-    <title>Carlos Pérez · Ingeniero de software full-stack</title>
+    <title data-default>Carlos Pérez · Ingeniero de software full-stack</title>
     <script>
       try {
         var t = localStorage.getItem('theme')
