@@ -1,6 +1,6 @@
+import { Link } from 'react-router'
 import { Expandable } from '../components/Expandable'
 import { ExternalIcon, GitHubIcon } from '../components/Icons'
-import { Link } from 'react-router'
 import { projectPath, useContent, useLang } from '../content'
 import { PROJECT_IDS, projectMeta, type ProjectId } from '../content/profile'
 import type { ShapeName } from '../scene/shapes/generated'
