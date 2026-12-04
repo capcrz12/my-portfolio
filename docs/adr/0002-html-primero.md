@@ -20,3 +20,4 @@ Un portfolio con una escena 3D llamativa corre el riesgo de que el contenido (ex
 - ✅ El primer pintado no espera a three.js ni a las formas: el HTML aparece primero y la escena se incorpora después.
 - ✅ El SEO y las previsualizaciones (meta tags en `Seo.tsx`) no dependen del canvas.
 - ⚠️ Hay que mantener sincronizados el texto y la forma que se ve (atributos `data-shape`).
+- ℹ️ Desde el [ADR-0008](0008-canvas-transparente-y-capas.md), el canvas es transparente y algunas tarjetas pasan por detrás de él; el contenido sigue siendo HTML accesible.
