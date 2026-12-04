@@ -139,13 +139,16 @@ GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pul
 
 ## Decisiones técnicas (ADR)
 
-| ADR                                              | Decisión                                          |
-| ------------------------------------------------ | ------------------------------------------------- |
-| [0001](docs/adr/0001-monorepo-npm-workspaces.md) | Monorepo con npm workspaces                       |
-| [0002](docs/adr/0002-html-primero.md)            | HTML primero, 3D como capa decorativa             |
-| [0003](docs/adr/0003-instancedmesh-morphing.md)  | Partículas con InstancedMesh y morphing en shader |
-| [0004](docs/adr/0004-formas-precalculadas.md)    | Formas precalculadas y cuantizadas                |
-| [0005](docs/adr/0005-contenido-tipado.md)        | Contenido tipado en TypeScript en lugar de MDX    |
+| ADR                                                      | Decisión                                                |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| [0001](docs/adr/0001-monorepo-npm-workspaces.md)         | Monorepo con npm workspaces                             |
+| [0002](docs/adr/0002-html-primero.md)                    | HTML primero, 3D como capa decorativa                   |
+| [0003](docs/adr/0003-instancedmesh-morphing.md)          | Partículas con InstancedMesh y morphing en shader       |
+| [0004](docs/adr/0004-formas-precalculadas.md)            | Formas precalculadas y cuantizadas                      |
+| [0005](docs/adr/0005-contenido-tipado.md)                | Contenido tipado en TypeScript en lugar de MDX          |
+| [0006](docs/adr/0006-sin-backend.md)                     | Sin backend propio                                      |
+| [0007](docs/adr/0007-formas-de-texto-en-el-navegador.md) | Formas de texto generadas en el navegador               |
+| [0008](docs/adr/0008-canvas-transparente-y-capas.md)     | Canvas transparente y contenido por detrás de la escena |
 
 ## Certificaciones
 
