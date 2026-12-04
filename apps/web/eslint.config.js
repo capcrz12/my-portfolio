@@ -17,6 +17,17 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Un efecto solo puede devolver su limpieza. Sin llaves devolvería lo que devuelva la expresión
+      // (scrollTo devuelve una Promise en Chrome reciente) y React fallaría al desmontar.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name=/^use(Layout|Insertion)?Effect$/] > ArrowFunctionExpression.arguments:first-child[body.type!='BlockStatement'][body.type!='ArrowFunctionExpression']",
+          message:
+            'Escribe el cuerpo del efecto entre llaves: solo puede devolver una función de limpieza.',
+        },
+      ],
     },
   },
 )

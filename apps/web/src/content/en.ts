@@ -534,4 +534,10 @@ export const en: Content = {
     body: 'The page you’re looking for has crumbled into beads.',
     back: 'Back home',
   },
+  error: {
+    title: 'Something crumbled',
+    body: 'Something unexpected went wrong while loading the page. Reloading usually fixes it.',
+    reload: 'Reload',
+    home: 'Go home',
+  },
 }

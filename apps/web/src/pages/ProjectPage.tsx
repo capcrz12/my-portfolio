@@ -20,7 +20,10 @@ export function ProjectPage() {
   const { pathname } = useLocation()
 
   // Desde la portada se llega con el scroll muy abajo: la página empieza arriba.
-  useLayoutEffect(() => window.scrollTo(0, 0), [id])
+  // Con llaves: en Chrome reciente scrollTo devuelve una Promise, y React la tomaría por la limpieza.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [id])
 
   const project = isProjectId(id) ? t.projects.items[id] : undefined
   const study = project?.caseStudy
