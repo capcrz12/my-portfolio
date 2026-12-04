@@ -34,15 +34,37 @@ export type HighlightTechId = (typeof HIGHLIGHT_TECH_IDS)[number]
 export const PROJECT_IDS = ['entescultor', 'matematicas', 'sendadigital'] as const
 export type ProjectId = (typeof PROJECT_IDS)[number]
 
+/** Captura de un caso de estudio. El texto (alt y pie) está en el contenido, con el mismo `id`. */
+export interface Screenshot {
+  id: string
+  src: string
+  width: number
+  height: number
+  /** Captura de móvil: se muestra más estrecha. */
+  mobile?: boolean
+}
+
 export const projectMeta: Record<
   ProjectId,
-  { year: number; stack: string[]; demo?: string; repo?: string[] }
+  { year: number; stack: string[]; demo?: string; repo?: string[]; screenshots?: Screenshot[] }
 > = {
   entescultor: {
     year: 2024,
     stack: ['React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'npm'],
     demo: 'https://entescultor.com/',
     repo: ['https://github.com/capcrz12/ENTESCULTOR'],
+    screenshots: [
+      { id: 'home', src: '/img/projects/entescultor/home.webp', width: 1600, height: 790 },
+      { id: 'series', src: '/img/projects/entescultor/series.webp', width: 1600, height: 790 },
+      { id: 'work', src: '/img/projects/entescultor/work.webp', width: 1600, height: 790 },
+      {
+        id: 'mobile',
+        src: '/img/projects/entescultor/mobile.webp',
+        width: 585,
+        height: 996,
+        mobile: true,
+      },
+    ],
   },
   matematicas: {
     year: 2026,

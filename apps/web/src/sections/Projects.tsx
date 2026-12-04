@@ -1,6 +1,7 @@
+import { Link } from 'react-router'
 import { Expandable } from '../components/Expandable'
 import { ExternalIcon, GitHubIcon } from '../components/Icons'
-import { useContent } from '../content'
+import { projectPath, useContent, useLang } from '../content'
 import { PROJECT_IDS, projectMeta, type ProjectId } from '../content/profile'
 import type { ShapeName } from '../scene/shapes/generated'
 import { Card, Chips, Eyebrow, H2, Section, Step } from './layout'
@@ -13,6 +14,7 @@ const SHAPE: Record<ProjectId, ShapeName> = {
 
 export function Projects() {
   const t = useContent()
+  const lang = useLang()
   const l = t.projects.labels
   return (
     <Section id="projects" title={t.nav.sections.projects}>
@@ -76,27 +78,46 @@ export function Projects() {
                   <p className="sr-only">{l.stack}</p>
                   <Chips items={meta.stack} />
                 </div>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {meta.demo && (
-                    <a href={meta.demo} target="_blank" rel="noreferrer" className="clay-button">
-                      {l.demo} <ExternalIcon />
-                    </a>
-                  )}
-                  {meta.repo?.map((r) => (
-                    <a
-                      key={r}
-                      href={r}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="clay-card inline-flex items-center gap-2 !rounded-full px-4 py-2.5 text-sm font-semibold"
-                    >
-                      <GitHubIcon /> {l.repo}
-                      {meta.repo && meta.repo.length > 1 && (
-                        <span className="font-mono text-xs text-muted">{r.split('/').pop()}</span>
-                      )}
-                    </a>
-                  ))}
-                </div>
+                {p.caseStudy ? (
+                  // Con caso de estudio, una sola acción principal; el código está dentro.
+                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <Link to={projectPath(lang, id)} className="clay-button">
+                      {l.caseStudy} <span aria-hidden="true">→</span>
+                    </Link>
+                    {meta.demo && (
+                      <a
+                        href={meta.demo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
+                      >
+                        {l.demo} <ExternalIcon />
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {meta.demo && (
+                      <a href={meta.demo} target="_blank" rel="noreferrer" className="clay-button">
+                        {l.demo} <ExternalIcon />
+                      </a>
+                    )}
+                    {meta.repo?.map((r) => (
+                      <a
+                        key={r}
+                        href={r}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="clay-card inline-flex items-center gap-2 !rounded-full px-4 py-2.5 text-sm font-semibold"
+                      >
+                        <GitHubIcon /> {l.repo}
+                        {meta.repo && meta.repo.length > 1 && (
+                          <span className="font-mono text-xs text-muted">{r.split('/').pop()}</span>
+                        )}
+                      </a>
+                    ))}
+                  </div>
+                )}
               </article>
             </Card>
           </Step>

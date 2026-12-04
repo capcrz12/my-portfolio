@@ -22,6 +22,20 @@ export interface Certification {
   url: string
 }
 
+/** Caso de estudio largo de un proyecto, en su página propia (/es/proyectos/:id). */
+export interface CaseStudyContent {
+  summary: string
+  /** Texto de cada captura, con las mismas claves que `projectMeta[id].screenshots`. */
+  screenshots: Record<string, { alt: string; caption: string }>
+  architecture: {
+    intro: string
+    tiers: { title: string; items: { name: string; detail: string }[] }[]
+    flows: string[]
+  }
+  challenges: { title: string; body: string }[]
+  differently: string[]
+}
+
 export interface ProjectContent {
   name: string
   tagline: string
@@ -31,6 +45,7 @@ export interface ProjectContent {
   solution: string
   decisions: string[]
   outcome: string
+  caseStudy?: CaseStudyContent
 }
 
 export interface Content {
@@ -112,8 +127,19 @@ export interface Content {
       stack: string
       demo: string
       repo: string
+      caseStudy: string
     }
     items: Record<ProjectId, ProjectContent>
+    caseStudy: {
+      back: string
+      screenshotsTitle: string
+      architectureTitle: string
+      flowsTitle: string
+      challengesTitle: string
+      differentlyTitle: string
+      stackTitle: string
+      openImage: string
+    }
   }
   play: {
     title: string
