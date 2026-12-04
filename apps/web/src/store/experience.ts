@@ -19,6 +19,7 @@ interface ExperienceState {
   company: string | null
   /** Texto que el visitante ha moldeado en arcilla. */
   visitorName: string | null
+  terminalOpen: boolean
 
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
@@ -33,6 +34,7 @@ interface ExperienceState {
   launchPlane: () => void
   setCompany: (company: string | null) => void
   setVisitorName: (name: string | null) => void
+  setTerminalOpen: (open: boolean) => void
 }
 
 const initialTheme = (): Theme =>
@@ -56,6 +58,7 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   planeLaunchedAt: null,
   company: null,
   visitorName: null,
+  terminalOpen: false,
 
   setTheme: (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -78,4 +81,5 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   launchPlane: () => set({ planeLaunchedAt: performance.now() }),
   setCompany: (company) => set({ company }),
   setVisitorName: (visitorName) => set({ visitorName }),
+  setTerminalOpen: (terminalOpen) => set({ terminalOpen }),
 }))

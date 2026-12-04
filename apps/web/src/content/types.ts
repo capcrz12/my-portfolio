@@ -1,3 +1,4 @@
+import type { TerminalText } from '../lib/commands'
 import type { ShapeName } from '../scene/shapes/generated'
 import type { HighlightTechId, PrincipleId, ProjectId, SectionId, StackGroupId } from './profile'
 
@@ -50,6 +51,7 @@ export interface Content {
     pause: string
     resume: string
     sectionNav: string
+    terminal: string
   }
   loader: string
   hero: {
@@ -133,6 +135,12 @@ export interface Content {
     error: string
     or: string
     availability: string
+  }
+  terminal: TerminalText & {
+    title: string
+    welcome: string
+    label: string
+    close: string
   }
   footer: { built: string; source: string; rights: string }
   shapes: Record<ShapeName, string>

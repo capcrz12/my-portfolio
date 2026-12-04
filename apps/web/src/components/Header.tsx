@@ -10,6 +10,7 @@ import {
   SoundOffIcon,
   SoundOnIcon,
   SunIcon,
+  TerminalIcon,
 } from './Icons'
 
 function IconButton({
@@ -17,11 +18,15 @@ function IconButton({
   pressed,
   onClick,
   children,
+  className = '',
+  keyShortcuts,
 }: {
   label: string
   pressed?: boolean
   onClick: () => void
   children: ReactNode
+  className?: string
+  keyShortcuts?: string
 }) {
   return (
     <button
@@ -29,8 +34,9 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       aria-pressed={pressed}
+      aria-keyshortcuts={keyShortcuts}
       title={label}
-      className="grid size-10 place-items-center rounded-full text-fg transition hover:bg-surface aria-pressed:bg-terracotta aria-pressed:text-cream"
+      className={`${className} grid size-10 place-items-center rounded-full text-fg transition hover:bg-surface aria-pressed:bg-terracotta aria-pressed:text-cream`}
     >
       {children}
     </button>
@@ -84,18 +90,41 @@ export function Header({ sceneControls = false }: { sceneControls?: boolean }) {
         <div className="flex items-center">
           {sceneControls && (
             <>
-              <IconButton label={mold ? t.nav.moldOff : t.nav.moldOn} pressed={mold} onClick={toggleMold}>
+              <IconButton
+                label={mold ? t.nav.moldOff : t.nav.moldOn}
+                pressed={mold}
+                onClick={toggleMold}
+              >
                 <HandIcon />
               </IconButton>
-              <IconButton label={paused ? t.nav.resume : t.nav.pause} pressed={paused} onClick={togglePaused}>
+              <IconButton
+                label={paused ? t.nav.resume : t.nav.pause}
+                pressed={paused}
+                onClick={togglePaused}
+              >
                 {paused ? <PlayIcon /> : <PauseIcon />}
               </IconButton>
-              <IconButton label={sound ? t.nav.soundOff : t.nav.soundOn} pressed={sound} onClick={toggleSound}>
+              <IconButton
+                label={sound ? t.nav.soundOff : t.nav.soundOn}
+                pressed={sound}
+                onClick={toggleSound}
+              >
                 {sound ? <SoundOnIcon /> : <SoundOffIcon />}
               </IconButton>
             </>
           )}
-          <IconButton label={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark} onClick={toggleTheme}>
+          <IconButton
+            label={t.nav.terminal}
+            onClick={() => useExperience.getState().setTerminalOpen(true)}
+            className="!hidden md:!grid"
+            keyShortcuts="Control+K Meta+K /"
+          >
+            <TerminalIcon />
+          </IconButton>
+          <IconButton
+            label={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
+            onClick={toggleTheme}
+          >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </IconButton>
         </div>
