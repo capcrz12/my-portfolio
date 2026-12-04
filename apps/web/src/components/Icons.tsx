@@ -21,6 +21,12 @@ function Base({ children, ...props }: IconProps) {
   )
 }
 
+export const TerminalIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 7l5 5-5 5M12 18h7" />
+  </Base>
+)
+
 export const SunIcon = (p: IconProps) => (
   <Base {...p}>
     <circle cx="12" cy="12" r="4" />
