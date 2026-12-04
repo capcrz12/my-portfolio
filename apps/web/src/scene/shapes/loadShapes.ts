@@ -54,7 +54,12 @@ const LAB_SOURCE: ShapeSource = {
 export const DYNAMIC_SHAPES = ['company', 'visitor'] as const
 export type DynamicShape = (typeof DYNAMIC_SHAPES)[number]
 export type SceneShape = ShapeName | DynamicShape
-export const TOTAL_SHAPES = SHAPE_NAMES.length + DYNAMIC_SHAPES.length
+/**
+ * Hueco auxiliar tras las formas dinámicas: guarda lo que se veía antes de cambiar un texto,
+ * para que las bolitas se remodelen desde ahí en lugar de saltar (ver HomeScene.tsx).
+ */
+export const SCRATCH_SLOT = SHAPE_NAMES.length + DYNAMIC_SHAPES.length
+export const TOTAL_SHAPES = SCRATCH_SLOT + 1
 
 export function isDynamicShape(name: string): name is DynamicShape {
   return (DYNAMIC_SHAPES as readonly string[]).includes(name)
@@ -82,14 +87,8 @@ function textTone(i: number): number {
   return TEXT_TONES[Math.floor(hash01(i + 503) * TEXT_TONES.length)]!
 }
 
-/** Escribe las posiciones de una forma dinámica en la textura (en la GPU en el siguiente frame). */
-export function setDynamicShape(
-  library: ShapeLibrary,
-  name: DynamicShape,
-  points: Float32Array,
-): void {
+function writeSlot(library: ShapeLibrary, slot: number, points: Float32Array): void {
   const { count, texWidth: width, rowsPerShape } = library
-  const slot = shapeIndex(name)
   const data = library.texture.image.data as Float32Array
   for (let i = 0; i < count; i++) {
     const texel = (slot * rowsPerShape * width + i) * 4
@@ -100,6 +99,20 @@ export function setDynamicShape(
   }
   library.positions[slot] = points.slice(0, count * 3)
   library.texture.needsUpdate = true
+}
+
+/** Escribe las posiciones de una forma dinámica en la textura (en la GPU en el siguiente frame). */
+export function setDynamicShape(
+  library: ShapeLibrary,
+  name: DynamicShape,
+  points: Float32Array,
+): void {
+  writeSlot(library, shapeIndex(name), points)
+}
+
+/** Guarda en el hueco auxiliar la forma desde la que se va a remodelar. */
+export function setScratchShape(library: ShapeLibrary, points: Float32Array): void {
+  writeSlot(library, SCRATCH_SLOT, points)
 }
 
 const pending = new Map<string, Promise<ShapeLibrary>>()
@@ -170,8 +183,8 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
 
   // Huecos dinámicos: hasta que se escriba un texto, muestran las iniciales en tonos terracota.
   const initials = positions[SHAPE_NAMES.indexOf('initials')]!
-  DYNAMIC_SHAPES.forEach((_, d) => {
-    const s = SHAPE_NAMES.length + d
+  // El hueco auxiliar (SCRATCH_SLOT) también empieza con las iniciales.
+  for (let s = SHAPE_NAMES.length; s < TOTAL_SHAPES; s++) {
     for (let i = 0; i < count; i++) {
       const texel = (s * rowsPerShape * width + i) * 4
       data[texel] = initials[i * 3]!
@@ -180,7 +193,7 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
       data[texel + 3] = textTone(i)
     }
     positions.push(initials.slice())
-  })
+  }
 
   const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)
   texture.minFilter = NearestFilter

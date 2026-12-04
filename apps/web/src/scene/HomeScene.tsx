@@ -26,7 +26,9 @@ import {
   DYNAMIC_SHAPES,
   isDynamicShape,
   loadShapes,
+  SCRATCH_SLOT,
   setDynamicShape,
+  setScratchShape,
   shapeAt,
   shapeIndex,
   type DynamicShape,
@@ -110,6 +112,31 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
   )
 }
 
+/** Duración del remodelado al cambiar el texto de una forma dinámica. */
+const REMOULD_S = 1.8
+
+interface Remould {
+  slot: number
+  start: number
+}
+
+/**
+ * Posiciones que se ven ahora en un hueco dinámico. Si ya se estaba remodelando, se interpola
+ * entre el hueco auxiliar y el destino, para que un segundo cambio seguido no dé un salto.
+ */
+function visibleShape(
+  library: ShapeLibrary,
+  slot: number,
+  current: Remould | null,
+  now: number,
+): Float32Array {
+  const target = library.positions[slot]!
+  if (!current || current.slot !== slot) return target
+  const k = MathUtils.smootherstep((now - current.start) / 1000 / REMOULD_S, 0, 1)
+  const from = library.positions[SCRATCH_SLOT]!
+  return target.map((v, i) => from[i]! + (v - from[i]!) * k)
+}
+
 interface StageProps {
   library: ShapeLibrary
   theme: Theme
@@ -146,16 +173,26 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const texts: Record<DynamicShape, string | null> = { company, visitor: visitorName }
 
   // Formas de texto: se muestrean en el navegador al cambiar el texto (ver textShape.ts).
+  const sampled = useRef<Partial<Record<DynamicShape, string>>>({})
+  const remould = useRef<Remould | null>(null)
   useEffect(() => {
     let alive = true
     const pending: Record<DynamicShape, string | null> = { company, visitor: visitorName }
     for (const name of DYNAMIC_SHAPES) {
       const text = pending[name]
-      if (!text) continue
+      if (!text || sampled.current[name] === text) continue
       import('./shapes/textShape')
         .then((m) => m.textToPoints(text, library.count))
         .then((points) => {
-          if (alive && points) setDynamicShape(library, name, points)
+          if (!alive || !points) return
+          sampled.current[name] = text
+          // Lo que se ve ahora pasa al hueco auxiliar y las bolitas se remodelan desde ahí.
+          const slot = shapeIndex(name)
+          const now = performance.now()
+          setScratchShape(library, visibleShape(library, slot, remould.current, now))
+          setDynamicShape(library, name, points)
+          remould.current = { slot, start: now }
+          lastSettled.current = SCRATCH_SLOT
         })
         .catch((err: unknown) => console.error(err))
     }
@@ -228,6 +265,16 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
         const k = MathUtils.clamp((e - INTRO_DELAY_S) / INTRO_S, 0, 1)
         if (k >= 1) intro.current.done = true
         else morph = { from: pileIdx, to: morph.from, t: k }
+      }
+    }
+
+    // Remodelado tras cambiar un texto, si la escena está mostrando esa forma.
+    const r = remould.current
+    if (r) {
+      const k = (now - r.start) / 1000 / REMOULD_S
+      if (k >= 1 || still) remould.current = null
+      else if (settledShape(morph) === r.slot) {
+        morph = { from: SCRATCH_SLOT, to: r.slot, t: MathUtils.smootherstep(k, 0, 1) }
       }
     }
 
