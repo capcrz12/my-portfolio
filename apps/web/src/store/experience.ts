@@ -15,6 +15,10 @@ interface ExperienceState {
   sceneReady: boolean
   activeSection: SectionId
   planeLaunchedAt: number | null
+  /** Empresa del enlace personalizado (?para=); las bolitas forman su nombre en el hero. */
+  company: string | null
+  /** Texto que el visitante ha moldeado en arcilla. */
+  visitorName: string | null
 
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
@@ -27,6 +31,8 @@ interface ExperienceState {
   setSceneReady: () => void
   setActiveSection: (id: SectionId) => void
   launchPlane: () => void
+  setCompany: (company: string | null) => void
+  setVisitorName: (name: string | null) => void
 }
 
 const initialTheme = (): Theme =>
@@ -48,6 +54,8 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   sceneReady: false,
   activeSection: 'hero',
   planeLaunchedAt: null,
+  company: null,
+  visitorName: null,
 
   setTheme: (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -68,4 +76,6 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   setSceneReady: () => set({ sceneReady: true, loadProgress: 1 }),
   setActiveSection: (activeSection) => set({ activeSection }),
   launchPlane: () => set({ planeLaunchedAt: performance.now() }),
+  setCompany: (company) => set({ company }),
+  setVisitorName: (visitorName) => set({ visitorName }),
 }))

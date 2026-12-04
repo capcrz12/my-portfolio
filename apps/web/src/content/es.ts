@@ -267,6 +267,7 @@ export const es: Content = {
     pedestal: 'Un pedestal de arcilla.',
     paperPlane: 'Un avión de papel.',
   },
+  shapeText: (text) => `La palabra «${text}» hecha de bolitas de arcilla.`,
   cv: {
     title: 'Currículum',
     print: 'Descargar PDF',
