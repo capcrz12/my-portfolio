@@ -412,6 +412,17 @@ export const es: Content = {
         title: 'Contenido tipado en TypeScript en lugar de MDX',
         file: '0005-contenido-tipado.md',
       },
+      { id: '0006', title: 'Sin backend propio', file: '0006-sin-backend.md' },
+      {
+        id: '0007',
+        title: 'Formas de texto generadas en el navegador',
+        file: '0007-formas-de-texto-en-el-navegador.md',
+      },
+      {
+        id: '0008',
+        title: 'Canvas transparente y contenido por detrás de la escena',
+        file: '0008-canvas-transparente-y-capas.md',
+      },
     ],
   },
   notFound: {
