@@ -1,7 +1,7 @@
 import { Analytics } from '@vercel/analytics/react'
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import { detectLang } from './content'
+import { detectLang, PROJECTS_SEGMENT } from './content'
 import { analyticsUrl } from './lib/analytics'
 import { useExperience } from './store/experience'
 import { HomePage } from './pages/HomePage'
@@ -13,6 +13,19 @@ const CvPage = lazy(() => import('./pages/CvPage').then((m) => ({ default: m.CvP
 const HowItsBuiltPage = lazy(() =>
   import('./pages/HowItsBuiltPage').then((m) => ({ default: m.HowItsBuiltPage })),
 )
+const ProjectPage = lazy(() =>
+  import('./pages/ProjectPage').then((m) => ({ default: m.ProjectPage })),
+)
+
+// /es/proyectos/:id y /en/projects/:id. Cada idioma acepta los dos y ProjectPage corrige el segmento.
+const projectRoutes = Object.values(PROJECTS_SEGMENT).map((segment) => ({
+  path: `${segment}/:id`,
+  element: (
+    <Suspense fallback={null}>
+      <ProjectPage />
+    </Suspense>
+  ),
+}))
 
 const router = createBrowserRouter([
   { path: '/', element: <Navigate to={`/${detectLang()}`} replace /> },
@@ -37,6 +50,7 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
+      ...projectRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],
   },

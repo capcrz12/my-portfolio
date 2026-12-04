@@ -1,6 +1,7 @@
 import { Expandable } from '../components/Expandable'
 import { ExternalIcon, GitHubIcon } from '../components/Icons'
-import { useContent } from '../content'
+import { Link } from 'react-router'
+import { projectPath, useContent, useLang } from '../content'
 import { PROJECT_IDS, projectMeta, type ProjectId } from '../content/profile'
 import type { ShapeName } from '../scene/shapes/generated'
 import { Card, Chips, Eyebrow, H2, Section, Step } from './layout'
@@ -13,6 +14,7 @@ const SHAPE: Record<ProjectId, ShapeName> = {
 
 export function Projects() {
   const t = useContent()
+  const lang = useLang()
   const l = t.projects.labels
   return (
     <Section id="projects" title={t.nav.sections.projects}>
@@ -77,8 +79,22 @@ export function Projects() {
                   <Chips items={meta.stack} />
                 </div>
                 <div className="mt-6 flex flex-wrap gap-3">
+                  {p.caseStudy && (
+                    <Link to={projectPath(lang, id)} className="clay-button">
+                      {l.caseStudy} <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                   {meta.demo && (
-                    <a href={meta.demo} target="_blank" rel="noreferrer" className="clay-button">
+                    <a
+                      href={meta.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={
+                        p.caseStudy
+                          ? 'clay-card inline-flex items-center gap-2 !rounded-full px-4 py-2.5 text-sm font-semibold'
+                          : 'clay-button'
+                      }
+                    >
                       {l.demo} <ExternalIcon />
                     </a>
                   )}

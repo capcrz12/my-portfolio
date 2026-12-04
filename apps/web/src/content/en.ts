@@ -181,6 +181,7 @@ export const en: Content = {
       stack: 'Stack',
       demo: 'Visit site',
       repo: 'Code',
+      caseStudy: 'Read the case study',
     },
     items: {
       entescultor: {
@@ -198,6 +199,103 @@ export const en: Content = {
           'A bespoke frontend design where the artwork is always the star.',
         ],
         outcome: 'Live at entescultor.com.',
+        caseStudy: {
+          summary:
+            'Entescultor is the second version of sculptor Indalecio Pérez Entrena’s website. It replaces the original PHP site with a Next.js frontend and a custom Express API, and adds an admin panel to manage series, works, articles, events and reviews without touching code.',
+          screenshots: {
+            home: {
+              alt: 'entescultor.com home page: the sculptor’s name over a pencil drawing on a dark background, with a “Start tour” button.',
+              caption: 'Home. A guided tour walks through the artist’s series and works.',
+            },
+            series: {
+              alt: 'Series page showing the Fragmentos series: a marble and steel sculpture next to the series name.',
+              caption: 'Series. Each series fills a screen and you scroll through them.',
+            },
+            work: {
+              alt: 'The work Victoria from the Fragmentos series: carved pine and steel, with its material and dimensions, 180 × 60 × 80.',
+              caption:
+                'Work. A card with material and dimensions, and a carousel with several photos of the piece.',
+            },
+            mobile: {
+              alt: 'entescultor.com home page on a phone, with the navigation collapsed into a menu.',
+              caption: 'Mobile. Navigation collapses into a menu.',
+            },
+          },
+          architecture: {
+            intro:
+              'Two projects deployed separately on Vercel: the frontend and the API. Data lives in MongoDB and images in Cloudinary.',
+            tiers: [
+              {
+                title: 'Frontend · Vercel',
+                items: [
+                  {
+                    name: 'Next.js 13 (App Router) and React 18',
+                    detail:
+                      'Route groups for the public site, the admin panel and password recovery.',
+                  },
+                  { name: 'Axios', detail: 'One service per resource talking to the API.' },
+                ],
+              },
+              {
+                title: 'API · serverless function on Vercel',
+                items: [
+                  {
+                    name: 'Express 4',
+                    detail:
+                      'One router per resource: series, works, author, articles, events, reviews, users and login.',
+                  },
+                  {
+                    name: 'JWT and bcrypt',
+                    detail: 'Admin login and a middleware that protects write routes.',
+                  },
+                ],
+              },
+              {
+                title: 'Services',
+                items: [
+                  {
+                    name: 'MongoDB with Mongoose',
+                    detail: 'One model per resource; works reference their series.',
+                  },
+                  { name: 'Cloudinary', detail: 'Storage and CDN for every image.' },
+                  { name: 'Gmail SMTP with Nodemailer', detail: 'Password recovery email.' },
+                ],
+              },
+            ],
+            flows: [
+              'The browser fetches content from the API as JSON and renders it with React.',
+              'The admin panel sends creates and updates with the JWT in the Authorization header.',
+              'Images are uploaded from the browser straight to Cloudinary; the API only stores the URL.',
+              'The API reads and writes MongoDB through Mongoose, and joins each work with its series using populate.',
+              'To recover a password, the API emails a link with a token that expires in one hour.',
+            ],
+          },
+          challenges: [
+            {
+              title: 'Images on a server without a disk',
+              body: 'The first version stored images with Multer in a folder of the API. Once deployed as a serverless function on Vercel, that disk does not persist between requests. I moved storage to Cloudinary and the upload to the browser, so the API never receives heavy files and only stores URLs.',
+            },
+            {
+              title: 'Content that can be maintained without coding',
+              body: 'An admin panel with login (bcrypt passwords and a one-day JWT) to create, edit and delete every type of content. Write routes go through a middleware that checks the token, and the password can be recovered by email.',
+            },
+            {
+              title: 'Relations in a document database',
+              body: 'Works belong to series and each work has different attributes. MongoDB gives that flexibility, and Mongoose’s populate brings each work with its series’ name and image, the equivalent of a JOIN.',
+            },
+            {
+              title: 'Replacing a site that already existed',
+              body: 'The previous site had its own URLs. A permanent redirect from /inicio.php to the home page avoids broken links and keeps search ranking.',
+            },
+          ],
+          differently: [
+            'TypeScript in the frontend and the API, and every request validated against a schema (for example, Zod).',
+            'A single PATCH per resource instead of one PUT per field (title, height, width…).',
+            'Unambiguous routes: GET /obras/:serie and GET /obras/:id share a pattern, so Express never reaches the second one.',
+            'API tests with Supertest, end-to-end tests with Playwright and CI from day one.',
+            'Server Components and next/image to load content on the server and serve optimised images.',
+          ],
+        },
       },
       matematicas: {
         name: 'Matemáticas',
@@ -229,6 +327,16 @@ export const en: Content = {
         ],
         outcome: 'Defended as my bachelor’s thesis in 2024.',
       },
+    },
+    caseStudy: {
+      back: 'Back to projects',
+      screenshotsTitle: 'Screenshots',
+      architectureTitle: 'Architecture',
+      flowsTitle: 'How data flows',
+      challengesTitle: 'Technical challenges',
+      differentlyTitle: 'What I’d do differently today',
+      stackTitle: 'Stack',
+      openImage: 'Open the screenshot at full size',
     },
   },
   play: {

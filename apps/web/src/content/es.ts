@@ -183,6 +183,7 @@ export const es: Content = {
       stack: 'Stack',
       demo: 'Ver web',
       repo: 'Código',
+      caseStudy: 'Ver caso de estudio',
     },
     items: {
       entescultor: {
@@ -200,6 +201,106 @@ export const es: Content = {
           'Diseño del frontend a medida, centrado en que la obra sea la protagonista.',
         ],
         outcome: 'En producción en entescultor.com.',
+        caseStudy: {
+          summary:
+            'Entescultor es la segunda versión de la web del escultor Indalecio Pérez Entrena. Sustituye a la web original, hecha en PHP, por un frontend en Next.js y una API propia en Express, y añade un panel de gestión para mantener series, obras, artículos, eventos y críticas sin tocar código.',
+          screenshots: {
+            home: {
+              alt: 'Portada de entescultor.com: el nombre del escultor sobre un dibujo a lápiz en fondo oscuro, con el botón «Iniciar recorrido».',
+              caption: 'Portada. Un recorrido guiado lleva por las series y obras del autor.',
+            },
+            series: {
+              alt: 'Página de series con la serie Fragmentos: una escultura de mármol y acero junto al nombre de la serie.',
+              caption: 'Series. Cada serie ocupa una pantalla y se recorren deslizando.',
+            },
+            work: {
+              alt: 'Obra Victoria de la serie Fragmentos: talla en madera de pino y acero, con su material y sus dimensiones, 180 × 60 × 80.',
+              caption:
+                'Obra. Ficha con material y dimensiones, y un carrusel con varias fotos de la pieza.',
+            },
+            mobile: {
+              alt: 'Portada de entescultor.com en un móvil, con la navegación plegada en un menú.',
+              caption: 'Móvil. La navegación se pliega en un menú.',
+            },
+          },
+          architecture: {
+            intro:
+              'Dos proyectos desplegados por separado en Vercel: el frontend y la API. Los datos viven en MongoDB y las imágenes en Cloudinary.',
+            tiers: [
+              {
+                title: 'Frontend · Vercel',
+                items: [
+                  {
+                    name: 'Next.js 13 (App Router) y React 18',
+                    detail:
+                      'Grupos de rutas para la web pública, el panel de gestión y la recuperación de contraseña.',
+                  },
+                  { name: 'Axios', detail: 'Un servicio por recurso que habla con la API.' },
+                ],
+              },
+              {
+                title: 'API · función serverless en Vercel',
+                items: [
+                  {
+                    name: 'Express 4',
+                    detail:
+                      'Un router por recurso: series, obras, autor, artículos, eventos, críticas, usuarios y login.',
+                  },
+                  {
+                    name: 'JWT y bcrypt',
+                    detail: 'Login del panel y middleware que protege las rutas de escritura.',
+                  },
+                ],
+              },
+              {
+                title: 'Servicios',
+                items: [
+                  {
+                    name: 'MongoDB con Mongoose',
+                    detail: 'Modelos por recurso; las obras referencian su serie.',
+                  },
+                  { name: 'Cloudinary', detail: 'Almacén y CDN de todas las imágenes.' },
+                  {
+                    name: 'Gmail SMTP con Nodemailer',
+                    detail: 'Correo de recuperación de contraseña.',
+                  },
+                ],
+              },
+            ],
+            flows: [
+              'El navegador pide el contenido a la API en JSON y lo pinta con React.',
+              'El panel de gestión envía altas y cambios con el token JWT en la cabecera Authorization.',
+              'Las imágenes se suben desde el navegador directamente a Cloudinary; la API solo guarda la URL.',
+              'La API lee y escribe en MongoDB con Mongoose, y une cada obra con su serie con populate.',
+              'Para recuperar la contraseña, la API envía por correo un enlace con un token que caduca en una hora.',
+            ],
+          },
+          challenges: [
+            {
+              title: 'Imágenes en un servidor sin disco',
+              body: 'La primera versión guardaba las imágenes con Multer en una carpeta de la API. Al desplegarla como función serverless en Vercel, ese disco no persiste entre peticiones. Pasé el almacenamiento a Cloudinary y la subida al navegador, así la API no recibe archivos pesados y solo guarda URLs.',
+            },
+            {
+              title: 'Contenido que se mantiene sin programar',
+              body: 'Un panel de gestión con login (contraseñas con bcrypt y un JWT de un día) para crear, editar y borrar cada tipo de contenido. Las rutas de escritura pasan por un middleware que comprueba el token, y la contraseña se puede recuperar por correo.',
+            },
+            {
+              title: 'Relaciones en una base de documentos',
+              body: 'Las obras pertenecen a series y cada obra tiene atributos distintos. MongoDB da esa flexibilidad, y con populate de Mongoose cada obra llega con el nombre y la imagen de su serie, el equivalente a un JOIN.',
+            },
+            {
+              title: 'Sustituir una web que ya existía',
+              body: 'La web anterior tenía sus propias URLs. Una redirección permanente de /inicio.php a la portada evita enlaces rotos y conserva el posicionamiento.',
+            },
+          ],
+          differently: [
+            'TypeScript en el frontend y en la API, y validación de cada petición con un esquema (por ejemplo, Zod).',
+            'Un único PATCH por recurso en lugar de un PUT por campo (título, alto, ancho…).',
+            'Rutas sin ambigüedad: GET /obras/:serie y GET /obras/:id comparten patrón, así que Express nunca llega a la segunda.',
+            'Tests de la API con Supertest, tests end-to-end con Playwright y CI desde el primer día.',
+            'Server Components y next/image para cargar el contenido en el servidor y servir imágenes optimizadas.',
+          ],
+        },
       },
       matematicas: {
         name: 'Matemáticas',
@@ -232,6 +333,16 @@ export const es: Content = {
         ],
         outcome: 'Proyecto defendido como Trabajo Fin de Grado en 2024.',
       },
+    },
+    caseStudy: {
+      back: 'Volver a proyectos',
+      screenshotsTitle: 'Capturas',
+      architectureTitle: 'Arquitectura',
+      flowsTitle: 'Cómo fluyen los datos',
+      challengesTitle: 'Retos técnicos',
+      differentlyTitle: 'Qué haría diferente hoy',
+      stackTitle: 'Stack',
+      openImage: 'Abrir la captura a tamaño completo',
     },
   },
   play: {

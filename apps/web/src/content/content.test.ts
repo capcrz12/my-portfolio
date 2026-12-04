@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SHAPE_NAMES } from '../scene/shapes/generated'
-import { detectLang, dictionaries, swapLangInPath } from './index'
+import { PROJECT_IDS, projectMeta } from './profile'
+import { detectLang, dictionaries, projectPath, swapLangInPath } from './index'
 
 /** Estructura de un objeto: claves y longitudes de arrays, sin los textos. */
 function shape(value: unknown): unknown {
@@ -42,5 +43,31 @@ describe('idioma', () => {
     expect(swapLangInPath('/es/cv', 'en')).toBe('/en/cv')
     expect(swapLangInPath('/en', 'es')).toBe('/es')
     expect(swapLangInPath('/', 'en')).toBe('/en/')
+  })
+
+  it('traduce el segmento de las páginas de proyecto', () => {
+    expect(projectPath('es', 'entescultor')).toBe('/es/proyectos/entescultor')
+    expect(swapLangInPath('/es/proyectos/entescultor', 'en')).toBe('/en/projects/entescultor')
+    expect(swapLangInPath('/en/projects/entescultor', 'es')).toBe('/es/proyectos/entescultor')
+  })
+})
+
+describe('casos de estudio', () => {
+  it('cada captura tiene texto alternativo y pie en los dos idiomas, y no sobra ninguno', () => {
+    for (const id of PROJECT_IDS) {
+      const ids = (projectMeta[id].screenshots ?? []).map((s) => s.id).sort()
+      for (const dict of Object.values(dictionaries)) {
+        const study = dict.projects.items[id].caseStudy
+        if (!study) continue
+        expect(Object.keys(study.screenshots).sort()).toEqual(ids)
+      }
+    }
+  })
+
+  it('hay al menos un caso de estudio completo', () => {
+    const study = dictionaries.es.projects.items.entescultor.caseStudy
+    expect(study?.challenges.length).toBeGreaterThan(0)
+    expect(study?.differently.length).toBeGreaterThan(0)
+    expect(projectMeta.entescultor.screenshots?.length).toBeGreaterThan(0)
   })
 })

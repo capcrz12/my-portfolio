@@ -4,7 +4,7 @@ import { LANGS } from '../content/types'
 import { useExperience } from '../store/experience'
 
 /** Metadatos por página. React 19 los eleva automáticamente al <head>. */
-export function Seo({ title }: { title?: string }) {
+export function Seo({ title, description }: { title?: string; description?: string }) {
   const t = useContent()
   const lang = useLang()
   const { pathname } = useLocation()
@@ -12,13 +12,14 @@ export function Seo({ title }: { title?: string }) {
   const company = useExperience((s) => s.company)
   const baseTitle = title ? `${title} · Carlos Pérez` : t.meta.title
   const fullTitle = company ? `${baseTitle} · ${t.hero.forCompany(company)}` : baseTitle
+  const desc = description ?? t.meta.description
 
   return (
     <>
       <title>{fullTitle}</title>
-      <meta name="description" content={t.meta.description} />
+      <meta name="description" content={desc} />
       <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={t.meta.description} />
+      <meta property="og:description" content={desc} />
       <meta property="og:locale" content={t.meta.locale} />
       <meta property="og:url" content={origin + pathname} />
       <link rel="canonical" href={origin + pathname} />
