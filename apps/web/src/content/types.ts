@@ -121,6 +121,8 @@ export interface Content {
   }
   footer: { built: string; source: string; rights: string }
   shapes: Record<ShapeName, string>
+  /** Descripción accesible de una forma hecha con un texto (empresa o nombre del visitante). */
+  shapeText: (text: string) => string
   cv: {
     title: string
     print: string

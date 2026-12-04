@@ -15,13 +15,14 @@ import {
   SHAPE_TEX_WIDTH,
   type ShapeName,
 } from './shapes/generated'
+import { TOTAL_SHAPES } from './shapes/loadShapes'
 
 /** Escala del tamaño de bolita por forma; las que no aparecen usan 1. */
 const SHAPE_BEAD_SCALE: Partial<Record<ShapeName, number>> = {
   desk: 0.85,
 }
 
-const clayMorph = `#define CLAY_SHAPES ${SHAPE_NAMES.length}\n${clayMorphSource}`
+const clayMorph = `#define CLAY_SHAPES ${TOTAL_SHAPES}\n${clayMorphSource}`
 
 /** Sustituye `#include <clay_morph>` por el bloque común de morphing. */
 export function withClayMorph(source: string): string {
@@ -63,7 +64,9 @@ export function createClayUniforms(): ClayUniforms {
     uPointerForce: { value: 0 },
     uPointerRadius: { value: 0.55 },
     uBeadSize: { value: 0.048 },
-    uShapeScale: { value: SHAPE_NAMES.map((name) => SHAPE_BEAD_SCALE[name] ?? 1) },
+    uShapeScale: {
+      value: Array.from({ length: TOTAL_SHAPES }, (_, i) => SHAPE_BEAD_SCALE[SHAPE_NAMES[i]!] ?? 1),
+    },
     uSpringFreq: { value: 9 },
     uSpringDamp: { value: 6 },
     uScatter: { value: 0.35 },

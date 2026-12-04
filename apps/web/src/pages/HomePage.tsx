@@ -42,7 +42,7 @@ export function HomePage() {
       {webgl ? (
         <>
           <Suspense fallback={null}>
-            <HomeScene labels={t.shapes} />
+            <HomeScene labels={t.shapes} shapeText={t.shapeText} />
           </Suspense>
           <LoaderChip />
         </>
