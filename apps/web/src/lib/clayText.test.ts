@@ -28,6 +28,9 @@ describe('texto en arcilla', () => {
   it('parte los textos largos por el espacio más cercano a la mitad', () => {
     expect(splitClayLines('Acme')).toEqual(['Acme'])
     expect(splitClayLines('Airbus Defence')).toEqual(['Airbus', 'Defence'])
+    expect(splitClayLines('Ana López')).toEqual(['Ana', 'López'])
+    expect(splitClayLines('Ana Gil')).toEqual(['Ana', 'Gil'])
+    expect(splitClayLines('Ana G')).toEqual(['Ana G'])
     expect(splitClayLines('Supercalifragil')).toEqual(['Supercalifragil'])
     expect(splitClayLines('')).toEqual([])
   })

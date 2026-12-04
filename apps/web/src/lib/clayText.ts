@@ -2,7 +2,7 @@
 export const CLAY_TEXT_MAX = 18
 
 /** A partir de esta longitud, un texto con espacios se parte en dos líneas. */
-const TWO_LINES_FROM = 11
+const TWO_LINES_FROM = 7
 
 /**
  * Limpia un texto para moldearlo: cambia las letras acentuadas sin glifo por su letra base,
