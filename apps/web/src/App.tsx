@@ -1,6 +1,9 @@
+import { Analytics } from '@vercel/analytics/react'
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { detectLang } from './content'
+import { analyticsUrl } from './lib/analytics'
+import { useExperience } from './store/experience'
 import { HomePage } from './pages/HomePage'
 import { Layout } from './pages/Layout'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -41,5 +44,15 @@ const router = createBrowserRouter([
 ])
 
 export function App() {
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Analytics
+        beforeSend={(event) => ({
+          ...event,
+          url: analyticsUrl(event.url, useExperience.getState().company),
+        })}
+      />
+    </>
+  )
 }
