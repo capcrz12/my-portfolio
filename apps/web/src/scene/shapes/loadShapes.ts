@@ -1,4 +1,5 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three'
+import { hash01 } from '../../lib/palette'
 import {
   SHAPE_COUNT,
   SHAPE_LAB_COUNT,
@@ -69,8 +70,17 @@ export function shapeAt(index: number): SceneShape | undefined {
   return SHAPE_NAMES[index] ?? DYNAMIC_SHAPES[index - SHAPE_NAMES.length]
 }
 
-/** Color de textura que indica «usa la paleta de cada bolita» (el shader lo detecta con w < 0). */
-const BEAD_PALETTE = -1
+/**
+ * Tonos terracota para las formas de texto (como las iniciales): con la paleta mezclada de las
+ * bolitas, las letras finas se leen peor. Se guardan empaquetados como entero RGB, igual que en decode().
+ */
+const TEXT_TONES = ['#a3492c', '#c4643f', '#d9795a', '#e8a07f'].map((hex) =>
+  parseInt(hex.slice(1), 16),
+)
+
+function textTone(i: number): number {
+  return TEXT_TONES[Math.floor(hash01(i + 503) * TEXT_TONES.length)]!
+}
 
 /** Escribe las posiciones de una forma dinámica en la textura (en la GPU en el siguiente frame). */
 export function setDynamicShape(
@@ -86,7 +96,7 @@ export function setDynamicShape(
     data[texel] = points[i * 3]!
     data[texel + 1] = points[i * 3 + 1]!
     data[texel + 2] = points[i * 3 + 2]!
-    data[texel + 3] = BEAD_PALETTE
+    data[texel + 3] = textTone(i)
   }
   library.positions[slot] = points.slice(0, count * 3)
   library.texture.needsUpdate = true
@@ -158,7 +168,7 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
     positions.push(pos)
   })
 
-  // Huecos dinámicos: hasta que se escriba un texto, muestran las iniciales con los colores de las bolitas.
+  // Huecos dinámicos: hasta que se escriba un texto, muestran las iniciales en tonos terracota.
   const initials = positions[SHAPE_NAMES.indexOf('initials')]!
   DYNAMIC_SHAPES.forEach((_, d) => {
     const s = SHAPE_NAMES.length + d
@@ -167,7 +177,7 @@ function decode(buffer: ArrayBuffer, source: ShapeSource): ShapeLibrary {
       data[texel] = initials[i * 3]!
       data[texel + 1] = initials[i * 3 + 1]!
       data[texel + 2] = initials[i * 3 + 2]!
-      data[texel + 3] = BEAD_PALETTE
+      data[texel + 3] = textTone(i)
     }
     positions.push(initials.slice())
   })

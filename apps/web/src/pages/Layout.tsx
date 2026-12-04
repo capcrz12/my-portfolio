@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { Outlet, useParams } from 'react-router'
+import { Outlet, useLocation, useParams } from 'react-router'
 import { CustomCursor } from '../components/CustomCursor'
 import { isLang } from '../content'
+import { resolveCompany, sessionStore } from '../lib/personalize'
 import { useExperience } from '../store/experience'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -9,6 +10,12 @@ export function Layout() {
   const { lang } = useParams()
   const valid = isLang(lang)
   const setReducedMotion = useExperience((s) => s.setReducedMotion)
+  const setCompany = useExperience((s) => s.setCompany)
+  const { search } = useLocation()
+
+  useEffect(() => {
+    setCompany(resolveCompany(search, sessionStore()))
+  }, [search, setCompany])
 
   useEffect(() => {
     if (valid) document.documentElement.lang = lang

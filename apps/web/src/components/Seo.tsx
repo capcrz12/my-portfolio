@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router'
 import { swapLangInPath, useContent, useLang } from '../content'
 import { LANGS } from '../content/types'
+import { useExperience } from '../store/experience'
 
 /** Metadatos por página. React 19 los eleva automáticamente al <head>. */
 export function Seo({ title }: { title?: string }) {
@@ -8,7 +9,9 @@ export function Seo({ title }: { title?: string }) {
   const lang = useLang()
   const { pathname } = useLocation()
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const fullTitle = title ? `${title} · Carlos Pérez` : t.meta.title
+  const company = useExperience((s) => s.company)
+  const baseTitle = title ? `${title} · Carlos Pérez` : t.meta.title
+  const fullTitle = company ? `${baseTitle} · ${t.hero.forCompany(company)}` : baseTitle
 
   return (
     <>
