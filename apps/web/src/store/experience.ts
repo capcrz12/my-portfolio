@@ -44,10 +44,13 @@ const initialTheme = (): Theme =>
 
 // En móvil se empieza en calidad media (sombras y AO a media resolución) para que se aprecie el
 // volumen; PerformanceMonitor la baja sola si el dispositivo no llega.
-const initialQuality = (): Quality =>
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
-    ? 'medium'
-    : 'high'
+// Con un navegador automatizado (tests e2e en CI, sin GPU) se empieza en baja: la escena se
+// renderiza por software y en alta bloquea el hilo principal.
+const initialQuality = (): Quality => {
+  if (typeof window === 'undefined') return 'high'
+  if (navigator.webdriver) return 'low'
+  return window.matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'
+}
 
 export const useExperience = create<ExperienceState>((set, get) => ({
   theme: initialTheme(),

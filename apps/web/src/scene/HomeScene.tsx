@@ -332,7 +332,11 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       }
       lastSettled.current = settled
       const name = shapeAt(settled)
-      if (name) labelTarget.current?.setAttribute('aria-label', describe(name))
+      if (name) {
+        labelTarget.current?.setAttribute('aria-label', describe(name))
+        // Estado legible para los tests e2e, independiente del idioma y de los píxeles.
+        labelTarget.current?.setAttribute('data-active-shape', name)
+      }
     }
 
     // Colocación: a la derecha del texto en escritorio, centrada en la franja en móvil.
