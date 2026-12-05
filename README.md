@@ -125,6 +125,7 @@ Variable de entorno opcional (copia `apps/web/.env.example` a `apps/web/.env`):
 | `npm run typecheck` | Comprobación de tipos de TypeScript                                |
 | `npm run lint`      | ESLint                                                             |
 | `npm test`          | Tests unitarios con Vitest (director de escena, paleta, contenido) |
+| `npm run e2e`       | Tests e2e con Playwright sobre el build (antes, `npm run build`)   |
 | `npm run format`    | Formatea todo con Prettier                                         |
 
 ## Despliegue
@@ -135,7 +136,7 @@ La web se despliega en **Vercel** con cada push a `main`:
 - `apps/web/vercel.json` reescribe las rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
 - Los binarios de las formas están en el repositorio, así que Vercel no necesita ejecutar el baker.
 
-GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request.
+GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request. Un segundo job compila la web y pasa los tests e2e con Playwright (escritorio y Pixel 7): Principios, terminal, «Tu nombre en arcilla», la franja 3D en móvil y la navegación entre páginas e idiomas sin errores en consola. Si fallan, el informe HTML queda como artefacto de la ejecución.
 
 ## Decisiones técnicas (ADR)
 
