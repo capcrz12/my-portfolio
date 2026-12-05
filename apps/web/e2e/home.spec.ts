@@ -13,6 +13,8 @@ test.describe('portada (escritorio)', () => {
   })
 
   test('Principios: el carril, el indicador y la escena van sincronizados', async ({ page }) => {
+    // Recorre varias formas: con WebGL por software (CI) tarda más que el resto.
+    test.slow()
     const markers = page.locator('#principles [data-shape]')
     await expect(markers).toHaveCount(4)
     const bars = page.locator('#principles ol[aria-hidden] li')

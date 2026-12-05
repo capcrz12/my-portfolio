@@ -28,6 +28,8 @@ test.describe('portada (móvil)', () => {
   })
 
   test('cada bloque encaja con su forma asentada y el texto bajo la franja', async ({ page }) => {
+    // Recorre varias formas: con WebGL por software (CI) tarda más que el resto.
+    test.slow()
     const band = (await page.locator('.scene-band').boundingBox())!
     const steps = page.locator('main [data-shape]')
     const count = await steps.count()
