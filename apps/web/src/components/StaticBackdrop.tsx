@@ -1,5 +1,8 @@
-/** Alternativa sin WebGL: unas bolitas decorativas en CSS. */
+import { useCompact } from '../lib/media'
+
+/** Alternativa sin WebGL: unas bolitas decorativas en CSS. En móvil, en la misma franja que la escena. */
 export function StaticBackdrop() {
+  const compact = useCompact()
   const beads = [
     { size: 220, x: '72%', y: '18%', color: 'var(--color-terracotta)' },
     { size: 120, x: '84%', y: '42%', color: 'var(--color-sage)' },
@@ -7,7 +10,14 @@ export function StaticBackdrop() {
     { size: 46, x: '78%', y: '64%', color: 'var(--color-mustard)' },
   ]
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className={
+        compact
+          ? 'scene-band pointer-events-none fixed inset-x-0 top-0 z-30'
+          : 'pointer-events-none fixed inset-0 z-0 overflow-hidden'
+      }
+    >
       {beads.map((b) => (
         <span
           key={b.x + b.y}

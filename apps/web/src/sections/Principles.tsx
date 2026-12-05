@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useContent } from '../content'
+import { useCompact } from '../lib/media'
 import { railPosition } from '../lib/rail'
 import { PRINCIPLE_IDS, type PrincipleId } from '../content/profile'
 import type { ShapeName } from '../scene/shapes/generated'
@@ -17,15 +18,16 @@ const COUNT = PRINCIPLE_IDS.length
 
 export function Principles() {
   const reducedMotion = useExperience((s) => s.reducedMotion)
-  // Con movimiento reducido, las tarjetas se apilan en vertical como el resto de secciones.
-  return reducedMotion ? <StackedPrinciples /> : <HorizontalPrinciples />
+  const compact = useCompact()
+  // Con movimiento reducido y en móvil, los principios se apilan en vertical como el resto de
+  // secciones: en móvil el carril horizontal hacía que el scroll pareciera atascarse.
+  return reducedMotion || compact ? <StackedPrinciples /> : <HorizontalPrinciples />
 }
 
-function Intro({ ref }: { ref?: Ref<HTMLDivElement> }) {
+function Intro() {
   const t = useContent()
   return (
-    // En móvil, el título lleva fondo de tarjeta para leerse sobre las bolitas.
-    <div ref={ref} className="mb-6 max-md:clay-card max-md:p-5">
+    <div className="mb-6">
       <Eyebrow>03 · {t.nav.sections.principles}</Eyebrow>
       <H2>{t.principles.title}</H2>
       <p className="mt-3 text-lg text-muted">{t.principles.intro}</p>
@@ -81,13 +83,11 @@ function HorizontalPrinciples() {
   const back = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLDivElement>(null)
   const slot = useRef<HTMLDivElement>(null)
-  const intro = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const [railHeight, setRailHeight] = useState(0)
 
   useEffect(() => {
     let frame = 0
-    const compact = window.matchMedia('(max-width: 767px)')
     const update = () => {
       frame = 0
       const vh = window.innerHeight
@@ -116,11 +116,6 @@ function HorizontalPrinciples() {
       cards.current.forEach((card, i) => {
         if (card) card.style.transform = `translate3d(${(i - x) * vw}px, 0, 0)`
       })
-      // En móvil el título tapa la escena: se desvanece al pasar del primer principio.
-      if (intro.current) {
-        const fade = compact.matches ? Math.max(0, 1 - x * 2) : 1
-        intro.current.style.opacity = String(fade)
-      }
       setActive(Math.round(x))
     }
     const schedule = () => {
@@ -165,7 +160,7 @@ function HorizontalPrinciples() {
         <div className="absolute inset-0">
           <div className="pointer-events-none sticky top-0 flex h-svh items-end pb-10 pt-24 md:items-center md:py-28">
             <div className="w-full md:max-w-[48%]">
-              <Intro ref={intro} />
+              <Intro />
               <div ref={slot} style={{ height: railHeight }} />
               <ol className="mt-5 flex gap-2" aria-hidden="true">
                 {PRINCIPLE_IDS.map((id, i) => (

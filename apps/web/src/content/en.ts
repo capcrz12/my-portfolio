@@ -527,6 +527,11 @@ export const en: Content = {
         title: 'Transparent canvas and content behind the scene',
         file: '0008-canvas-transparente-y-capas.md',
       },
+      {
+        id: '0009',
+        title: 'Fixed 3D band and block-by-block scroll on mobile',
+        file: '0009-franja-3d-en-movil.md',
+      },
     ],
   },
   notFound: {

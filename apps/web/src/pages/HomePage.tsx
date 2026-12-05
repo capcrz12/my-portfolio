@@ -5,6 +5,8 @@ import { SectionNav } from '../components/SectionNav'
 import { Seo } from '../components/Seo'
 import { StaticBackdrop } from '../components/StaticBackdrop'
 import { useContent } from '../content'
+import { useCompact } from '../lib/media'
+import { coarsePointer } from '../lib/pointer'
 import { startSmoothScroll } from '../lib/scroll'
 import { supportsWebGL2 } from '../lib/webgl'
 import { About } from '../sections/About'
@@ -24,11 +26,20 @@ export function HomePage() {
   const t = useContent()
   const reducedMotion = useExperience((s) => s.reducedMotion)
   const webgl = supportsWebGL2()
+  const compact = useCompact()
+
+  // En móvil, scroll nativo que encaja bloque a bloque (ADR-0009); Lenis solo en escritorio.
+  useEffect(() => {
+    if (reducedMotion || compact || coarsePointer()) return
+    return startSmoothScroll()
+  }, [reducedMotion, compact])
 
   useEffect(() => {
-    if (reducedMotion) return
-    return startSmoothScroll()
-  }, [reducedMotion])
+    if (reducedMotion || !compact) return
+    const html = document.documentElement
+    html.classList.add('snap-home')
+    return () => html.classList.remove('snap-home')
+  }, [reducedMotion, compact])
 
   useEffect(() => {
     const id = window.location.hash.slice(1)

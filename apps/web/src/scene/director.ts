@@ -4,7 +4,7 @@
  */
 
 export interface Anchor {
-  /** Scroll en el que el bloque queda centrado en la ventana. */
+  /** Scroll en el que el bloque queda en su sitio: centrado en la ventana, o arriba en móvil. */
   y: number
   shape: number
 }
@@ -42,17 +42,26 @@ export function resolveMorph(
   return { from: last.shape, to: last.shape, t: 0 }
 }
 
-/** Mide los bloques con `data-shape`. Las anclas se limitan al scroll máximo para que la última forma sea alcanzable. */
+/**
+ * Mide los bloques con `data-shape`. Las anclas se limitan al scroll máximo para que la última forma
+ * sea alcanzable.
+ * - `center`: el bloque queda centrado en la ventana (escritorio).
+ * - `start`: el contenido del bloque (`top`) queda justo bajo la franja de la escena, a `offset`
+ *   píxeles del borde de la ventana (móvil). Un `Step` encaja ahí, así cada deslizamiento termina
+ *   con la forma completa; un elemento dentro de un bloque alto cambia la forma al llegar a la franja.
+ */
 export function measureAnchors(
   elements: readonly { top: number; height: number; shape: number }[],
   viewportHeight: number,
   maxScroll: number,
+  align: 'center' | 'start' = 'center',
+  offset = 0,
 ): Anchor[] {
   const anchors: Anchor[] = []
   let prev = -Infinity
   for (const el of elements) {
-    const centered = el.top + el.height / 2 - viewportHeight / 2
-    const y = Math.max(prev + 1, Math.min(Math.max(0, centered), maxScroll))
+    const target = align === 'start' ? el.top - offset : el.top + el.height / 2 - viewportHeight / 2
+    const y = Math.max(prev + 1, Math.min(Math.max(0, target), maxScroll))
     anchors.push({ y, shape: el.shape })
     prev = y
   }

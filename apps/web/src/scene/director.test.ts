@@ -53,6 +53,24 @@ describe('measureAnchors', () => {
     expect(result.map((a) => a.y)).toEqual([0, 800, 1200])
   })
 
+  it('en móvil alinea el contenido de cada bloque bajo la franja de la escena', () => {
+    // Franja de 300 px: el contenido de cada bloque empieza 300 px por debajo de su borde.
+    const result = measureAnchors(
+      [
+        { top: 300, height: 800, shape: 1 },
+        { top: 1100, height: 1300, shape: 2 },
+        // Un puesto dentro del bloque alto: cambia la forma al llegar a la franja.
+        { top: 1700, height: 300, shape: 4 },
+        { top: 2400, height: 800, shape: 3 },
+      ],
+      800,
+      2100,
+      'start',
+      300,
+    )
+    expect(result.map((a) => a.y)).toEqual([0, 800, 1400, 2100])
+  })
+
   it('mantiene las anclas estrictamente crecientes', () => {
     const result = measureAnchors(
       [

@@ -1,18 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useContent } from '../content'
-
-const COMPACT = '(max-width: 767px)'
-
-function useCompact(): boolean {
-  const [compact, setCompact] = useState(() => window.matchMedia(COMPACT).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(COMPACT)
-    const onChange = () => setCompact(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return compact
-}
+import { useCompact } from '../lib/media'
 
 /**
  * En móvil pliega el detalle de una tarjeta tras «Leer más» (<details>, accesible por defecto),

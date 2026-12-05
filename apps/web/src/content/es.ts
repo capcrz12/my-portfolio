@@ -534,6 +534,11 @@ export const es: Content = {
         title: 'Canvas transparente y contenido por detrás de la escena',
         file: '0008-canvas-transparente-y-capas.md',
       },
+      {
+        id: '0009',
+        title: 'Franja 3D fija y scroll por bloques en móvil',
+        file: '0009-franja-3d-en-movil.md',
+      },
     ],
   },
   notFound: {
