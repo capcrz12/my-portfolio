@@ -23,7 +23,11 @@ export function Section({
   )
 }
 
-/** Bloque de scroll asociado a una forma de la escena. Sin `shape`, las formas las declaran sus hijos. */
+/**
+ * Bloque de scroll asociado a una forma de la escena. Sin `shape`, las formas las declaran sus hijos.
+ * En móvil ocupa una pantalla, el texto empieza justo bajo la franja de la escena y el scroll
+ * encaja en su borde superior (ADR-0009).
+ */
 export function Step({
   shape,
   children,
@@ -36,15 +40,28 @@ export function Step({
   return (
     <div
       data-shape={shape}
-      className={`flex min-h-[100svh] items-end pb-14 pt-[46svh] md:items-center md:py-28 ${className}`}
+      className={`flex min-h-[100svh] snap-start items-start pb-14 pt-[calc(var(--band)+2rem)] md:items-center md:py-28 ${className}`}
     >
       <div className="w-full md:max-w-[48%]">{children}</div>
     </div>
   )
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`clay-card p-6 md:p-9 ${className}`}>{children}</div>
+/**
+ * Tarjeta de cristal. En móvil el texto va limpio sobre el fondo, sin caja, salvo con
+ * `keepOnMobile` (tarjetas de proyecto, formularios).
+ */
+export function Card({
+  children,
+  className = '',
+  keepOnMobile = false,
+}: {
+  children: ReactNode
+  className?: string
+  keepOnMobile?: boolean
+}) {
+  const box = keepOnMobile ? 'clay-card p-6 md:p-9' : 'md:clay-card md:p-9'
+  return <div className={`${box} ${className}`}>{children}</div>
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {

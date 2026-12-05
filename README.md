@@ -149,6 +149,7 @@ GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pul
 | [0006](docs/adr/0006-sin-backend.md)                     | Sin backend propio                                      |
 | [0007](docs/adr/0007-formas-de-texto-en-el-navegador.md) | Formas de texto generadas en el navegador               |
 | [0008](docs/adr/0008-canvas-transparente-y-capas.md)     | Canvas transparente y contenido por detrás de la escena |
+| [0009](docs/adr/0009-franja-3d-en-movil.md)              | Franja 3D fija y scroll por bloques en móvil            |
 
 ## Certificaciones
 

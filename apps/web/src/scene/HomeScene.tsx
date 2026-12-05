@@ -7,6 +7,7 @@ import { Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } f
 import type { SectionId } from '../content/profile'
 import { playPop } from '../lib/audio'
 import { lerpHex, sectionTints, type Theme } from '../lib/palette'
+import { isCompact, useCompact } from '../lib/media'
 import { coarsePointer, listenPointer, pointer, pointerActive, tilt } from '../lib/pointer'
 import { useExperience } from '../store/experience'
 import { ClayParticles } from './ClayParticles'
@@ -19,6 +20,7 @@ import {
   type Anchor,
   type MorphState,
 } from './director'
+import { placement } from './placement'
 import { beadSizeFor, QUALITY } from './quality'
 import { SceneLights } from './SceneLights'
 import type { ShapeName } from './shapes/generated'
@@ -54,6 +56,7 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
   const lowerQuality = useExperience((s) => s.lowerQuality)
   const wrapper = useRef<HTMLDivElement>(null)
   const q = QUALITY[quality]
+  const compact = useCompact()
 
   useEffect(() => {
     listenPointer()
@@ -74,7 +77,13 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
   return (
     <div
       ref={wrapper}
-      className="pointer-events-none fixed inset-0 z-0"
+      // En móvil la escena vive en una franja fija arriba, con el fondo de la sección: el texto
+      // pasa por debajo y nunca encima de las bolitas (ADR-0009).
+      className={
+        compact
+          ? 'scene-band pointer-events-none fixed inset-x-0 top-0 z-30'
+          : 'pointer-events-none fixed inset-0 z-0'
+      }
       role="img"
       aria-label={labels.initials}
     >
@@ -169,6 +178,11 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
 
   const pileIdx = shapeIndex('pile')
   const touch = useMemo(coarsePointer, [])
+  const compact = useCompact()
+  const compactNow = useRef(compact)
+  useEffect(() => {
+    compactNow.current = compact
+  }, [compact])
   const company = useExperience((s) => s.company)
   const visitorName = useExperience((s) => s.visitorName)
   const texts: Record<DynamicShape, string | null> = { company, visitor: visitorName }
@@ -219,6 +233,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   useEffect(
     () => () => {
       document.documentElement.style.backgroundColor = ''
+      document.documentElement.style.removeProperty('--section-bg')
     },
     [],
   )
@@ -226,20 +241,30 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   useEffect(() => {
     const measure = () => {
       const map = new Map<number, SectionId>()
+      const compact = isCompact()
       const items = Array.from(document.querySelectorAll<HTMLElement>('[data-shape]')).map((el) => {
         const shape = shapeIndex(el.dataset.shape as SceneShape)
         const section = el.closest('section')?.id as SectionId | undefined
         if (section) map.set(shape, section)
         const r = el.getBoundingClientRect()
-        return { top: r.top + window.scrollY, height: r.height, shape }
+        // En móvil cuenta dónde empieza el contenido: en un Step, tras el hueco de la franja.
+        const pad = compact ? parseFloat(getComputedStyle(el).paddingTop) || 0 : 0
+        return { top: r.top + window.scrollY + pad, height: r.height, shape }
       })
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      anchors.current = measureAnchors(items, window.innerHeight, maxScroll)
+      // Altura de la franja más el margen que deja el Step antes del texto (2rem).
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      const band = (labelTarget.current?.offsetHeight ?? 0) + 2 * rem
+      anchors.current = compact
+        ? measureAnchors(items, window.innerHeight, maxScroll, 'start', band)
+        : measureAnchors(items, window.innerHeight, maxScroll)
       shapeSection.current = map
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(document.body)
+    // La franja cambia de alto al pasar de escritorio a móvil (p. ej. al girar una tableta).
+    if (labelTarget.current) ro.observe(labelTarget.current)
     // Una sección puede cambiar de forma sin cambiar de tamaño (p. ej. el hero con ?para=).
     const mo = new MutationObserver(measure)
     mo.observe(document.body, { subtree: true, childList: true, attributeFilter: ['data-shape'] })
@@ -249,7 +274,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       mo.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [])
+  }, [labelTarget])
 
   useFrame((state, delta) => {
     const s = useExperience.getState()
@@ -310,17 +335,14 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       if (name) labelTarget.current?.setAttribute('aria-label', describe(name))
     }
 
-    // Colocación: a la derecha del texto en pantallas anchas, arriba en móvil.
+    // Colocación: a la derecha del texto en escritorio, centrada en la franja en móvil.
     const g = group.current
     if (g) {
       const vp = state.viewport.getCurrentViewport(state.camera, [0, 0, 0])
-      const wide = vp.aspect > 1.05
-      const tx = wide ? vp.width * 0.2 : 0
-      const ty = wide ? 0 : vp.height * 0.2
-      const ts = wide ? Math.min(1, vp.height / 4.6) : Math.min(0.85, vp.width / 4.4)
-      g.position.x = MathUtils.damp(g.position.x, tx, 4, delta)
-      g.position.y = MathUtils.damp(g.position.y, ty, 4, delta)
-      g.scale.setScalar(MathUtils.damp(g.scale.x, ts, 4, delta))
+      const target = placement(vp, compactNow.current)
+      g.position.x = MathUtils.damp(g.position.x, target.x, 4, delta)
+      g.position.y = MathUtils.damp(g.position.y, target.y, 4, delta)
+      g.scale.setScalar(MathUtils.damp(g.scale.x, target.scale, 4, delta))
       // En táctil, el giro sale del giroscopio y la peana gira más, para que se note el 3D.
       const gyro = touch && tilt.active
       const px = still ? 0 : gyro ? tilt.x : touch ? 0 : pointer.x
@@ -359,6 +381,8 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
     if (hex !== lastBg.current) {
       lastBg.current = hex
       document.documentElement.style.backgroundColor = hex
+      // La franja de móvil y su degradado usan el mismo tono.
+      document.documentElement.style.setProperty('--section-bg', hex)
     }
   })
 

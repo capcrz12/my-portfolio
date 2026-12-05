@@ -24,14 +24,13 @@ export function Projects() {
         return (
           <Step key={id} shape={SHAPE[id]}>
             {i === 0 && (
-              // En móvil, el título lleva fondo de tarjeta para leerse sobre las bolitas.
-              <div className="mb-6 max-md:clay-card max-md:p-5">
+              <div className="mb-6">
                 <Eyebrow>05 · {t.nav.sections.projects}</Eyebrow>
                 <H2>{t.projects.title}</H2>
                 <p className="mt-3 text-lg text-muted">{t.projects.intro}</p>
               </div>
             )}
-            <Card>
+            <Card keepOnMobile>
               <article aria-labelledby={`project-${id}`}>
                 <p className="font-mono text-sm text-accent">{meta.year}</p>
                 <h3 id={`project-${id}`} className="font-display mt-1 text-3xl font-semibold">
