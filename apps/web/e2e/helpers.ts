@@ -32,13 +32,15 @@ export async function expectNoCrash(page: Page) {
 
 /**
  * Abre la terminal con Ctrl+K. Justo tras la carga, React puede no haber registrado aún el atajo,
- * así que se reintenta hasta que aparece.
+ * así que se reintenta hasta que aparece. El atajo abre y cierra, y la terminal se carga aparte:
+ * antes de volver a pulsar se espera lo bastante para que una pulsación anterior no la cierre
+ * mientras todavía se está cargando (con WebGL por software en CI puede tardar varios segundos).
  */
 export async function openTerminal(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Terminal' })
   await expect(async () => {
     if (!(await dialog.isVisible())) await page.keyboard.press('Control+k')
-    await expect(dialog).toBeVisible({ timeout: 1_000 })
-  }).toPass({ timeout: 10_000 })
+    await expect(dialog).toBeVisible({ timeout: 5_000 })
+  }).toPass({ timeout: 20_000 })
   return dialog
 }

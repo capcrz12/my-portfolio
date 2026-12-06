@@ -1,4 +1,13 @@
+import type { DayPart } from '../lib/timeOfDay'
 import type { Content } from './types'
+
+const HELLO: Record<DayPart, string> = {
+  morning: 'Good morning',
+  afternoon: 'Good afternoon',
+  sunset: 'Good evening',
+  night: 'Good evening',
+}
+const hello = (part: DayPart | null) => (part ? HELLO[part] : 'Hi')
 
 export const en: Content = {
   meta: {
@@ -40,8 +49,8 @@ export const en: Content = {
   },
   loader: 'Moulding',
   hero: {
-    greeting: 'Hi, I’m',
-    personalGreeting: (company) => `Hi, ${company} team 👋 I’m`,
+    greeting: (part) => `${hello(part)}, I’m`,
+    personalGreeting: (company, part) => `${hello(part)}, ${company} team 👋 I’m`,
     forCompany: (company) => `for ${company}`,
     role: 'Full-stack software engineer',
     degree: 'Computer engineer · Software Engineering track',
@@ -600,6 +609,7 @@ export const en: Content = {
       cv: 'open the CV',
       lang: 'switch language (lang es)',
       theme: 'light or dark theme (theme dark)',
+      time: 'light by time of day (time night, time auto)',
       sound: 'sound (sound on)',
       pause: 'pause or resume the scene',
       clay: 'mould a text in clay (clay Hello)',
