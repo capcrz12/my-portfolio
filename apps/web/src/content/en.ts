@@ -750,6 +750,11 @@ export const en: Content = {
         title: 'Fixed 3D band and block-by-block scroll on mobile',
         file: '0009-franja-3d-en-movil.md',
       },
+      {
+        id: '0010',
+        title: 'Build-time pre-rendering and browser language',
+        file: '0010-prerenderizado-y-idioma.md',
+      },
     ],
   },
   notFound: {

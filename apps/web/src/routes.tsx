@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
-import { detectLang, PROJECTS_SEGMENT } from './content'
+import { PROJECTS_SEGMENT } from './content'
+import { chooseLang } from './lib/langPref'
 import { HomePage } from './pages/HomePage'
 import { Layout } from './pages/Layout'
 import { ErrorPage } from './pages/ErrorPage'
@@ -25,9 +26,14 @@ const projectRoutes = Object.values(PROJECTS_SEGMENT).map((segment) => ({
   ),
 }))
 
+/** `/` lleva al idioma elegido o al del navegador (#21). En producción lo resuelve antes Vercel. */
+function RootRedirect() {
+  return <Navigate to={`/${chooseLang(document.cookie, navigator.languages)}`} replace />
+}
+
 /** Rutas de la web: las usan el router del navegador y el pre-renderizado del build. */
 export const routes: RouteObject[] = [
-  { path: '/', element: <Navigate to={`/${detectLang()}`} replace />, errorElement: <ErrorPage /> },
+  { path: '/', element: <RootRedirect />, errorElement: <ErrorPage /> },
   {
     path: '/:lang',
     element: <Layout />,

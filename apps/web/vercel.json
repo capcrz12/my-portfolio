@@ -1,4 +1,32 @@
 {
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "lang", "value": "en" }],
+      "destination": "/en",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "lang", "value": "es" }],
+      "destination": "/es",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^(?:\\s*(?:[a-df-z*][^,]*|e[a-rt-z][^,]*)?,)*\\s*en.*$"
+        }
+      ],
+      "destination": "/en",
+      "permanent": false
+    },
+    { "source": "/", "destination": "/es", "permanent": false }
+  ],
   "rewrites": [{ "source": "/((?!shapes/|assets/|favicon).*)", "destination": "/index.html" }],
   "headers": [
     {

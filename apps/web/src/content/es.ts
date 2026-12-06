@@ -758,6 +758,11 @@ export const es: Content = {
         title: 'Franja 3D fija y scroll por bloques en móvil',
         file: '0009-franja-3d-en-movil.md',
       },
+      {
+        id: '0010',
+        title: 'Pre-renderizado en el build e idioma por navegador',
+        file: '0010-prerenderizado-y-idioma.md',
+      },
     ],
   },
   notFound: {
