@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Header } from '../components/Header'
+import { ClientOnly } from '../components/ClientOnly'
 import { LoaderChip } from '../components/LoaderChip'
 import { SectionNav } from '../components/SectionNav'
 import { Seo } from '../components/Seo'
@@ -53,9 +54,11 @@ export function HomePage() {
       <SectionNav />
       {webgl ? (
         <>
-          <Suspense fallback={null}>
-            <HomeScene labels={t.shapes} shapeText={t.shapeText} />
-          </Suspense>
+          <ClientOnly>
+            <Suspense fallback={null}>
+              <HomeScene labels={t.shapes} shapeText={t.shapeText} />
+            </Suspense>
+          </ClientOnly>
           <LoaderChip />
         </>
       ) : (

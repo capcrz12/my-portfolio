@@ -51,7 +51,7 @@ export interface ProjectContent {
 }
 
 export interface Content {
-  meta: { title: string; description: string; locale: string }
+  meta: { title: string; description: string; locale: string; ogImageAlt: string }
   nav: {
     sections: Record<SectionId, string>
     skipToContent: string

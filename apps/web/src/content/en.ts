@@ -6,6 +6,8 @@ export const en: Content = {
     description:
       'Portfolio of Carlos Pérez, computer engineer specialised in software engineering. Full-stack web applications with React, TypeScript, Django REST Framework and Three.js.',
     locale: 'en_GB',
+    ogImageAlt:
+      'Portfolio cover: the name Carlos Pérez next to the initials C.P made of clay beads.',
   },
   nav: {
     sections: {
