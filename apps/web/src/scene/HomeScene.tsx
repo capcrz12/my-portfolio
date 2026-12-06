@@ -3,10 +3,11 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer, N8AO, Noise } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { BlendFunction } from 'postprocessing'
-import { Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
+import { Color, Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
 import type { SectionId } from '../content/profile'
 import { playPop } from '../lib/audio'
 import { lerpHex, sectionTints, type Theme } from '../lib/palette'
+import { dayLight } from '../lib/timeOfDay'
 import { isCompact, useCompact } from '../lib/media'
 import { coarsePointer, listenPointer, pointer, pointerActive, tilt } from '../lib/pointer'
 import { useExperience } from '../store/experience'
@@ -54,6 +55,7 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
   const quality = useExperience((s) => s.quality)
   const theme = useExperience((s) => s.theme)
   const lowerQuality = useExperience((s) => s.lowerQuality)
+  const dayPart = useExperience((s) => s.dayPart)
   const wrapper = useRef<HTMLDivElement>(null)
   const q = QUALITY[quality]
   const compact = useCompact()
@@ -74,6 +76,14 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
     }
   }, [])
 
+  // La franja del día se revisa cada minuto: si cambia con la página abierta, la luz transiciona.
+  useEffect(() => {
+    const { syncDayPart } = useExperience.getState()
+    syncDayPart()
+    const id = window.setInterval(syncDayPart, 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+
   return (
     <div
       ref={wrapper}
@@ -86,6 +96,7 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
       }
       role="img"
       aria-label={labels.initials}
+      data-day-part={dayPart}
     >
       <Canvas
         shadows={q.shadows ? 'soft' : false}
@@ -94,7 +105,7 @@ export default function HomeScene({ labels, shapeText }: HomeSceneProps) {
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <PerformanceMonitor onDecline={lowerQuality} flipflops={3} />
-        <SceneLights theme={theme} shadows={q.shadows} />
+        <SceneLights theme={theme} shadows={q.shadows} dayPart={dayPart} />
         {library && (
           <Stage
             library={library}
@@ -165,6 +176,14 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const intro = useRef({ start: performance.now(), done: false })
   const lastSettled = useRef<number | null>(null)
   const lastBg = useRef('')
+  // Matiz del fondo por la franja del día: color y cantidad, que se acercan poco a poco.
+  const dayTint = useRef<{
+    color: Color
+    amount: number
+    target: Color
+    base: Color
+    theme: Theme
+  } | null>(null)
 
   const tmp = useMemo(
     () => ({
@@ -381,7 +400,21 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
     const tints = sectionTints[theme]
     const fromSection = shapeSection.current.get(morph.from) ?? 'hero'
     const toSection = shapeSection.current.get(morph.to) ?? fromSection
-    const hex = lerpHex(tints[fromSection], tints[toSection], morph.t)
+    const light = dayLight[theme][s.dayPart]
+    const dt = (dayTint.current ??= {
+      color: new Color(light.tint),
+      amount: light.tintAmount,
+      target: new Color(),
+      base: new Color(),
+      theme,
+    })
+    // Al cambiar de tema el matiz cambia de golpe, como el fondo; si no, se vería un destello.
+    const k = still || dt.theme !== theme ? 1 : 1 - Math.exp(-1.5 * delta)
+    dt.theme = theme
+    dt.color.lerp(dt.target.set(light.tint), k)
+    dt.amount += (light.tintAmount - dt.amount) * k
+    const section = lerpHex(tints[fromSection], tints[toSection], morph.t)
+    const hex = `#${dt.base.set(section).lerp(dt.color, dt.amount).getHexString()}`
     if (hex !== lastBg.current) {
       lastBg.current = hex
       document.documentElement.style.backgroundColor = hex

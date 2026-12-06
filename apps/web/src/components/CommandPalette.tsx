@@ -64,6 +64,8 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         return window.open(action.url, '_blank', 'noopener,noreferrer')
       case 'theme':
         return s.setTheme(action.value)
+      case 'time':
+        return s.setDayPart(action.value)
       case 'sound':
         return action.value !== s.sound && s.toggleSound()
       case 'pause':

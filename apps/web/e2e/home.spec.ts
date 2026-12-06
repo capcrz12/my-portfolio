@@ -70,4 +70,16 @@ test.describe('portada (escritorio)', () => {
     await expect(page.locator('#play').getByPlaceholder('Tu nombre')).toHaveValue('Ana')
     await expectShape(page, 'visitor')
   })
+
+  test('Hora: ?hora= fuerza la franja y la terminal la cambia', async ({ page }) => {
+    await page.goto('/es?hora=noche')
+    const scene = page.locator('[data-day-part]')
+    await expect(scene).toHaveAttribute('data-day-part', 'night')
+
+    const dialog = await openTerminal(page)
+    const input = dialog.getByRole('textbox')
+    await input.fill('time sunset')
+    await input.press('Enter')
+    await expect(scene).toHaveAttribute('data-day-part', 'sunset')
+  })
 })

@@ -4,6 +4,7 @@
  */
 import type { SectionId } from '../content/profile'
 import type { Lang } from '../content/types'
+import { parseDayPart, type DayPart } from './timeOfDay'
 
 export type Action =
   | { type: 'scroll'; id: SectionId }
@@ -11,6 +12,8 @@ export type Action =
   | { type: 'lang'; value: Lang }
   | { type: 'open'; url: string }
   | { type: 'theme'; value: 'dark' | 'light' }
+  /** Franja del día forzada, o null para volver a seguir el reloj. */
+  | { type: 'time'; value: DayPart | null }
   | { type: 'sound'; value: boolean }
   | { type: 'pause' }
   | { type: 'clay'; text: string }
@@ -57,6 +60,7 @@ export const COMMANDS = [
   'cv',
   'lang',
   'theme',
+  'time',
   'sound',
   'pause',
   'clay',
@@ -97,6 +101,12 @@ export function runCommand(input: string, { text, links }: CommandContext): Comm
     case 'theme':
       if (arg === 'dark' || arg === 'light') return ok([text.done], { type: 'theme', value: arg })
       return ok([text.usage('theme dark|light')])
+    case 'time': {
+      if (arg.toLowerCase() === 'auto') return ok([text.done], { type: 'time', value: null })
+      const part = parseDayPart(arg)
+      if (part) return ok([text.done], { type: 'time', value: part })
+      return ok([text.usage('time morning|afternoon|sunset|night|auto')])
+    }
     case 'sound':
       if (arg === 'on' || arg === 'off')
         return ok([text.done], { type: 'sound', value: arg === 'on' })

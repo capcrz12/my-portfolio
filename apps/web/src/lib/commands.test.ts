@@ -26,6 +26,10 @@ describe('terminal', () => {
   it('valida los argumentos', () => {
     expect(runCommand('theme dark', ctx).actions).toEqual([{ type: 'theme', value: 'dark' }])
     expect(runCommand('theme blue', ctx).actions).toEqual([])
+    expect(runCommand('time night', ctx).actions).toEqual([{ type: 'time', value: 'night' }])
+    expect(runCommand('time atardecer', ctx).actions).toEqual([{ type: 'time', value: 'sunset' }])
+    expect(runCommand('time auto', ctx).actions).toEqual([{ type: 'time', value: null }])
+    expect(runCommand('time lunch', ctx).actions).toEqual([])
     expect(runCommand('lang en', ctx).actions).toEqual([{ type: 'lang', value: 'en' }])
     expect(runCommand('sound off', ctx).actions).toEqual([{ type: 'sound', value: false }])
   })

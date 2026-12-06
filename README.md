@@ -32,10 +32,11 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila. La raíz abre el idioma del navegador y recuerda el que elijas.
 - 🔎 **HTML pre-renderizado** en el build: cada página llega con su texto, título, descripción e imagen para compartir, aunque no se ejecute JavaScript.
 - ✉️ **Formulario de contacto** que envía el mensaje directamente al correo con [Web3Forms](https://web3forms.com), sin backend propio.
-- ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `clay <texto>`… (y algún easter egg).
+- ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `time night`, `clay <texto>`… (y algún easter egg).
 - 🔤 **Tu nombre en arcilla**: escribe un texto y las bolitas lo moldean; el enlace se puede compartir.
 - 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
+- 🌅 **Luz según la hora**: la escena cambia de ambiente de mañana, tarde, atardecer y noche con la hora del visitante (se puede forzar con `?hora=noche` o `time night` en la terminal).
 - 🌗 Tema claro/oscuro, sonido opcional y cursor personalizado.
 
 ## Enlace personalizado para candidaturas

@@ -600,6 +600,7 @@ export const en: Content = {
       cv: 'open the CV',
       lang: 'switch language (lang es)',
       theme: 'light or dark theme (theme dark)',
+      time: 'light by time of day (time night, time auto)',
       sound: 'sound (sound on)',
       pause: 'pause or resume the scene',
       clay: 'mould a text in clay (clay Hello)',

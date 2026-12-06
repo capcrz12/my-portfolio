@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { SectionId } from '../content/profile'
 import type { Theme } from '../lib/palette'
+import { dayPartAt, dayPartFromSearch, type DayPart } from '../lib/timeOfDay'
 
 export type Quality = 'high' | 'medium' | 'low'
 
@@ -20,6 +21,10 @@ interface ExperienceState {
   /** Texto que el visitante ha moldeado en arcilla. */
   visitorName: string | null
   terminalOpen: boolean
+  /** Franja del día que matiza la escena (ver lib/timeOfDay.ts). */
+  dayPart: DayPart
+  /** Si la franja se ha forzado (`?hora=` o la terminal) en lugar de seguir el reloj. */
+  dayPartForced: boolean
 
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
@@ -35,6 +40,10 @@ interface ExperienceState {
   setCompany: (company: string | null) => void
   setVisitorName: (name: string | null) => void
   setTerminalOpen: (open: boolean) => void
+  /** Fuerza una franja; con null vuelve a seguir el reloj. */
+  setDayPart: (part: DayPart | null) => void
+  /** Actualiza la franja con la hora actual, si no está forzada. */
+  syncDayPart: () => void
 }
 
 const initialTheme = (): Theme =>
@@ -52,6 +61,9 @@ const initialQuality = (): Quality => {
   return window.matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'
 }
 
+const forcedDayPart = (): DayPart | null =>
+  typeof window === 'undefined' ? null : dayPartFromSearch(window.location.search)
+
 export const useExperience = create<ExperienceState>((set, get) => ({
   theme: initialTheme(),
   sound: false,
@@ -66,6 +78,8 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   company: null,
   visitorName: null,
   terminalOpen: false,
+  dayPart: forcedDayPart() ?? dayPartAt(new Date().getHours()),
+  dayPartForced: forcedDayPart() !== null,
 
   setTheme: (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -89,4 +103,15 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   setCompany: (company) => set({ company }),
   setVisitorName: (visitorName) => set({ visitorName }),
   setTerminalOpen: (terminalOpen) => set({ terminalOpen }),
+  setDayPart: (part) =>
+    set(
+      part
+        ? { dayPart: part, dayPartForced: true }
+        : { dayPart: dayPartAt(new Date().getHours()), dayPartForced: false },
+    ),
+  syncDayPart: () => {
+    if (get().dayPartForced) return
+    const dayPart = dayPartAt(new Date().getHours())
+    if (dayPart !== get().dayPart) set({ dayPart })
+  },
 }))

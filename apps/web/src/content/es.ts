@@ -608,6 +608,7 @@ export const es: Content = {
       cv: 'abrir el CV',
       lang: 'cambiar de idioma (lang en)',
       theme: 'tema claro u oscuro (theme dark)',
+      time: 'luz según la hora (time night, time auto)',
       sound: 'sonido (sound on)',
       pause: 'pausar o reanudar la escena',
       clay: 'moldear un texto en arcilla (clay Hola)',
