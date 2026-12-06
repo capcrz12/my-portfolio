@@ -25,6 +25,8 @@ export interface Certification {
 /** Caso de estudio largo de un proyecto, en su página propia (/es/proyectos/:id). */
 export interface CaseStudyContent {
   summary: string
+  /** Aviso bajo el título de las capturas (por ejemplo, si usan datos de ejemplo). */
+  screenshotsNote?: string
   /** Texto de cada captura, con las mismas claves que `projectMeta[id].screenshots`. */
   screenshots: Record<string, { alt: string; caption: string }>
   architecture: {

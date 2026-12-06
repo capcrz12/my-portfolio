@@ -2,8 +2,24 @@ import { expect, test } from '@playwright/test'
 import { collectErrors, expectNoCrash } from './helpers'
 
 const PAGES = {
-  es: ['/es', '/es/cv', '/es/how-its-built', '/es/proyectos/entescultor', '/es/no-existe'],
-  en: ['/en', '/en/cv', '/en/how-its-built', '/en/projects/entescultor', '/en/missing'],
+  es: [
+    '/es',
+    '/es/cv',
+    '/es/how-its-built',
+    '/es/proyectos/entescultor',
+    '/es/proyectos/matematicas',
+    '/es/proyectos/sendadigital',
+    '/es/no-existe',
+  ],
+  en: [
+    '/en',
+    '/en/cv',
+    '/en/how-its-built',
+    '/en/projects/entescultor',
+    '/en/projects/matematicas',
+    '/en/projects/sendadigital',
+    '/en/missing',
+  ],
 }
 
 let errors: string[]
