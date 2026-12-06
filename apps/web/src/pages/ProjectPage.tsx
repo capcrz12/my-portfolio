@@ -69,7 +69,12 @@ export function ProjectPage() {
 
   return (
     <>
-      <Seo title={project.name} description={study.summary} />
+      <Seo
+        title={project.name}
+        description={study.summary}
+        image={meta.screenshots?.length ? `/og/${id}.jpg` : undefined}
+        imageAlt={project.tagline}
+      />
       <Header />
       <main id="main" className="mx-auto max-w-6xl px-5 pb-20 pt-28 md:px-8">
         <Link to={`/${lang}#projects`} className="text-sm underline-offset-4 hover:underline">

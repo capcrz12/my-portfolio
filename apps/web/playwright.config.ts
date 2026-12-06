@@ -1,8 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Sin @types/node en el proyecto: basta con declarar lo que se usa.
-declare const process: { env: Record<string, string | undefined> }
-
 const PORT = 4173
 const CI = !!process.env.CI
 

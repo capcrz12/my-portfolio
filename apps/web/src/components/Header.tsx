@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { rememberLang } from '../lib/langPref'
 import { Link, useLocation } from 'react-router'
 import { otherLang, swapLangInPath, useContent, useLang } from '../content'
 import { useExperience } from '../store/experience'
@@ -81,6 +82,7 @@ export function Header({ sceneControls = false }: { sceneControls?: boolean }) {
             to={swapLangInPath(location.pathname, to) + location.hash}
             hrefLang={to}
             lang={to}
+            onClick={() => rememberLang(to)}
             className="rounded-full px-3 py-2 hover:bg-surface"
           >
             <span className="sm:hidden">{to.toUpperCase()}</span>

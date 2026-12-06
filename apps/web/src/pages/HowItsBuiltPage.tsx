@@ -1,6 +1,7 @@
 import { Leva, useControls } from 'leva'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
+import { ClientOnly } from '../components/ClientOnly'
 import { Header } from '../components/Header'
 import { Seo } from '../components/Seo'
 import { useContent, useLang, type Lang } from '../content'
@@ -95,7 +96,7 @@ export function HowItsBuiltPage() {
 
   return (
     <>
-      <Seo title={h.title} />
+      <Seo title={h.title} description={h.intro} />
       <Header />
       <main id="main" className="mx-auto max-w-6xl px-5 pb-20 pt-28 md:px-8">
         <Link to={`/${lang}`} className="text-sm underline-offset-4 hover:underline">
@@ -109,9 +110,11 @@ export function HowItsBuiltPage() {
         {webgl && (
           <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_300px]">
             <div className="clay-card relative h-[60svh] min-h-[420px] overflow-hidden">
-              <Suspense fallback={null}>
-                <LabScene settings={settings} theme={theme} onStats={setStats} />
-              </Suspense>
+              <ClientOnly>
+                <Suspense fallback={null}>
+                  <LabScene settings={settings} theme={theme} onStats={setStats} />
+                </Suspense>
+              </ClientOnly>
               <dl
                 aria-live="off"
                 className="absolute left-4 top-4 grid grid-cols-2 gap-x-4 gap-y-1 rounded-2xl bg-ink/80 px-4 py-3 font-mono text-xs text-cream"

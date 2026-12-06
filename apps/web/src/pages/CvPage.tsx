@@ -18,7 +18,7 @@ export function CvPage() {
 
   return (
     <>
-      <Seo title={t.cv.title} />
+      <Seo title={t.cv.title} description={t.cv.summary} />
       <Header />
       <main id="main" className="mx-auto max-w-4xl px-5 pb-20 pt-28 print:pt-0">
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">

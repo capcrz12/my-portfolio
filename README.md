@@ -5,7 +5,7 @@
 **Miles de bolitas de arcilla que se transforman mientras haces scroll.**
 Portfolio personal de un ingeniero de software full-stack, hecho con React, TypeScript y Three.js.
 
-[**Ver la web**](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es) · [CV](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es/cv) · [Cómo está hecho](https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es/how-its-built) · [Decisiones técnicas](docs/adr)
+[**Ver la web**](https://carlosperezcruz.dev/es) · [CV](https://carlosperezcruz.dev/es/cv) · [Cómo está hecho](https://carlosperezcruz.dev/es/how-its-built) · [Decisiones técnicas](docs/adr)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -29,7 +29,8 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - ⚡ **Morphing en la GPU**: las formas se suben como textura de datos y el vertex shader interpola cada bolita con su propio retraso y una curva de muelle.
 - 📉 **Calidad adaptativa**: `PerformanceMonitor` baja el número de bolitas, la resolución y la oclusión ambiental si el dispositivo no llega a buenos FPS.
 - ♿ **HTML primero**: todo el contenido es HTML semántico. Sin WebGL hay un fondo estático, se respeta `prefers-reduced-motion` y la animación se puede pausar.
-- 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila.
+- 🌍 **Bilingüe (ES/EN)** con contenido tipado: si falta un texto en un idioma, el proyecto no compila. La raíz abre el idioma del navegador y recuerda el que elijas.
+- 🔎 **HTML pre-renderizado** en el build: cada página llega con su texto, título, descripción e imagen para compartir, aunque no se ejecute JavaScript.
 - ✉️ **Formulario de contacto** que envía el mensaje directamente al correo con [Web3Forms](https://web3forms.com), sin backend propio.
 - ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `clay <texto>`… (y algún easter egg).
 - 🔤 **Tu nombre en arcilla**: escribe un texto y las bolitas lo moldean; el enlace se puede compartir.
@@ -42,7 +43,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 Añade `?para=Empresa` (o `?for=Company` en inglés) a cualquier URL de la web:
 
 ```text
-https://my-portfolio-six-tau-q3sbwm095p.vercel.app/es?para=Acme
+https://carlosperezcruz.dev/es?para=Acme
 ```
 
 El hero saluda al equipo («Hola, equipo de Acme 👋»), las bolitas forman el nombre de la empresa y el título de la pestaña lo menciona. Se mantiene durante la visita aunque se cambie de idioma o de página; `?para=` vacío lo quita.
@@ -120,7 +121,7 @@ Variable de entorno opcional (copia `apps/web/.env.example` a `apps/web/.env`):
 | Comando             | Qué hace                                                           |
 | ------------------- | ------------------------------------------------------------------ |
 | `npm run dev`       | Servidor de desarrollo con recarga en caliente                     |
-| `npm run build`     | Regenera las formas y compila la web para producción               |
+| `npm run build`     | Regenera las formas, compila la web y pre-renderiza cada página    |
 | `npm run bake`      | Solo regenera `shapes.bin`, `shapes-lab.bin` y `generated.ts`      |
 | `npm run typecheck` | Comprobación de tipos de TypeScript                                |
 | `npm run lint`      | ESLint                                                             |
@@ -133,7 +134,8 @@ Variable de entorno opcional (copia `apps/web/.env.example` a `apps/web/.env`):
 La web se despliega en **Vercel** con cada push a `main`:
 
 - **Root Directory:** `apps/web` · **Framework:** Vite · **Output:** `dist`
-- `apps/web/vercel.json` reescribe las rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
+- `apps/web/vercel.json` sirve el HTML pre-renderizado sin extensión (`cleanUrls`), redirige `/` según el idioma, reescribe el resto de rutas del SPA a `index.html` y sirve `/shapes/*` con caché inmutable.
+- Dominio: [carlosperezcruz.dev](https://carlosperezcruz.dev) (`SITE_URL` en `src/content/site.ts`).
 - Los binarios de las formas están en el repositorio, así que Vercel no necesita ejecutar el baker.
 
 GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pull request. Un segundo job compila la web y pasa los tests e2e con Playwright (escritorio y Pixel 7): Principios, terminal, «Tu nombre en arcilla», la franja 3D en móvil y la navegación entre páginas e idiomas sin errores en consola. Si fallan, el informe HTML queda como artefacto de la ejecución.
@@ -151,6 +153,7 @@ GitHub Actions ejecuta typecheck, lint, tests y build en cada push y en cada pul
 | [0007](docs/adr/0007-formas-de-texto-en-el-navegador.md) | Formas de texto generadas en el navegador               |
 | [0008](docs/adr/0008-canvas-transparente-y-capas.md)     | Canvas transparente y contenido por detrás de la escena |
 | [0009](docs/adr/0009-franja-3d-en-movil.md)              | Franja 3D fija y scroll por bloques en móvil            |
+| [0010](docs/adr/0010-prerenderizado-y-idioma.md)         | Pre-renderizado en el build e idioma por navegador      |
 
 ## Certificaciones
 

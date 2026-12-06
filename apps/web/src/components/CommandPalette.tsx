@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { rememberLang } from '../lib/langPref'
 import { useLocation, useNavigate } from 'react-router'
 import { swapLangInPath, useContent, useLang } from '../content'
 import { profile } from '../content/profile'
@@ -57,6 +58,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         onClose()
         return navigate(`/${lang}/cv`)
       case 'lang':
+        rememberLang(action.value)
         return navigate(swapLangInPath(pathname, action.value))
       case 'open':
         return window.open(action.url, '_blank', 'noopener,noreferrer')
