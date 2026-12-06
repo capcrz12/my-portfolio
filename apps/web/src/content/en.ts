@@ -162,6 +162,7 @@ export const en: Content = {
       },
     },
     groupsTitle: 'The whole stack',
+    pressHint: 'Tap the highlighted technologies and the beads will form their logo.',
     groups: {
       frontend: 'Frontend',
       backend: 'Backend',

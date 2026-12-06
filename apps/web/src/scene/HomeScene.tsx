@@ -13,12 +13,15 @@ import { useExperience } from '../store/experience'
 import { ClayParticles } from './ClayParticles'
 import { createClayUniforms, textBeadScale } from './clayMaterial'
 import {
+  applyPin,
+  dominantShape,
   measureAnchors,
   resolveMorph,
   settledShape,
   snapMorph,
   type Anchor,
   type MorphState,
+  type Pin,
 } from './director'
 import { placement } from './placement'
 import { beadSizeFor, QUALITY } from './quality'
@@ -165,6 +168,9 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const intro = useRef({ start: performance.now(), done: false })
   const lastSettled = useRef<number | null>(null)
   const lastBg = useRef('')
+  // Forma fijada al pulsar una tecnología del stack; `base` es la forma del scroll al fijarla.
+  const pin = useRef<(Pin & { base: number | null }) | null>(null)
+  const lastMorph = useRef<MorphState>({ from: 0, to: 0, t: 0 })
 
   const tmp = useMemo(
     () => ({
@@ -307,6 +313,23 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
         morph = { from: SCRATCH_SLOT, to: r.slot, t: MathUtils.smootherstep(k, 0, 1) }
       }
     }
+
+    // Tecnología pulsada en el stack: su forma manda hasta que el scroll llega a otra.
+    const scrollMorph = morph
+    const want = s.pinnedShape ? shapeIndex(s.pinnedShape) : null
+    const held = pin.current?.active ? pin.current.to : null
+    if (want !== held) {
+      const from = dominantShape(lastMorph.current)
+      pin.current =
+        want !== null
+          ? { from, to: want, start: now, active: true, base: dominantShape(scrollMorph) }
+          : { from, to: dominantShape(scrollMorph), start: now, active: false, base: null }
+    }
+    if (pin.current?.active && dominantShape(scrollMorph) !== pin.current.base) {
+      s.setPinnedShape(null)
+    }
+    morph = applyPin(morph, pin.current, still ? Infinity : now)
+    lastMorph.current = morph
 
     if (s.planeLaunchedAt !== null && !still) {
       const e = (now - s.planeLaunchedAt) / 1000

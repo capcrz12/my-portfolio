@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { measureAnchors, resolveMorph, settledShape, snapMorph } from './director'
+import {
+  applyPin,
+  dominantShape,
+  measureAnchors,
+  resolveMorph,
+  settledShape,
+  snapMorph,
+} from './director'
 
 const anchors = [
   { y: 0, shape: 1 },
@@ -94,5 +101,37 @@ describe('snapMorph y settledShape', () => {
     expect(settledShape({ from: 1, to: 2, t: 0.5 })).toBeNull()
     expect(settledShape({ from: 1, to: 2, t: 0.99 })).toBe(2)
     expect(settledShape({ from: 3, to: 3, t: 0 })).toBe(3)
+  })
+})
+
+describe('applyPin', () => {
+  const scroll = { from: 3, to: 3, t: 0 }
+
+  it('sin forma fijada manda el scroll', () => {
+    expect(applyPin(scroll, null, 1000)).toBe(scroll)
+  })
+
+  it('al fijar, transiciona desde lo que se ve hasta la forma elegida y se queda en ella', () => {
+    const pin = { from: 3, to: 10, start: 0, active: true }
+    expect(applyPin(scroll, pin, 0, 1000)).toEqual({ from: 3, to: 10, t: 0 })
+    const mid = applyPin(scroll, pin, 500, 1000)
+    expect(mid.from).toBe(3)
+    expect(mid.to).toBe(10)
+    expect(mid.t).toBeCloseTo(0.5)
+    expect(applyPin(scroll, pin, 5000, 1000)).toEqual({ from: 10, to: 10, t: 0 })
+  })
+
+  it('al soltar, vuelve a la forma del scroll y después manda el scroll', () => {
+    const pin = { from: 10, to: 3, start: 0, active: false }
+    expect(applyPin(scroll, pin, 250, 1000).from).toBe(10)
+    const later = { from: 3, to: 4, t: 0.2 }
+    expect(applyPin(later, pin, 1000, 1000)).toBe(later)
+  })
+})
+
+describe('dominantShape', () => {
+  it('es la de origen hasta la mitad de la transición y la de destino después', () => {
+    expect(dominantShape({ from: 1, to: 2, t: 0.4 })).toBe(1)
+    expect(dominantShape({ from: 1, to: 2, t: 0.6 })).toBe(2)
   })
 })

@@ -114,6 +114,8 @@ export interface Content {
     intro: string
     highlights: Record<HighlightTechId, { name: string; body: string }>
     groupsTitle: string
+    /** Pista para pulsar los chips que tienen forma en la escena. */
+    pressHint: string
     groups: Record<StackGroupId, string>
   }
   projects: {

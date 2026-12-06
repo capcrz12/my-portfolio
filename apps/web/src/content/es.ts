@@ -164,6 +164,7 @@ export const es: Content = {
       },
     },
     groupsTitle: 'Todo el stack',
+    pressHint: 'Pulsa las tecnologías marcadas y las bolitas formarán su logo.',
     groups: {
       frontend: 'Frontend',
       backend: 'Backend',

@@ -70,4 +70,34 @@ test.describe('portada (escritorio)', () => {
     await expect(page.locator('#play').getByPlaceholder('Tu nombre')).toHaveValue('Ana')
     await expectShape(page, 'visitor')
   })
+
+  test('Stack: pulsar una tecnología forma su logo y el scroll lo suelta', async ({ page }) => {
+    const react = page.getByRole('button', { name: 'React', exact: true })
+    const ts = page.getByRole('button', { name: 'TypeScript', exact: true })
+    await react.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expectShape(page, 'djangoLogo')
+
+    await react.click()
+    await expect(react).toHaveAttribute('aria-pressed', 'true')
+    await expectShape(page, 'reactAtom')
+
+    await ts.click()
+    await expect(ts).toHaveAttribute('aria-pressed', 'true')
+    await expect(react).toHaveAttribute('aria-pressed', 'false')
+    await expectShape(page, 'tsLogo')
+
+    // Volver a pulsar la suelta.
+    await ts.click()
+    await expect(ts).toHaveAttribute('aria-pressed', 'false')
+    await expectShape(page, 'djangoLogo')
+
+    // Seguir con el scroll también la suelta.
+    await react.click()
+    await expectShape(page, 'reactAtom')
+    await page
+      .locator('#projects [data-shape]')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(react).toHaveAttribute('aria-pressed', 'false')
+  })
 })

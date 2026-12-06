@@ -70,7 +70,9 @@ export function measureAnchors(
 
 /** Con movimiento reducido o en pausa, las formas cambian de golpe. */
 export function snapMorph(state: MorphState): MorphState {
-  return state.t >= 0.5 ? { from: state.to, to: state.to, t: 0 } : { from: state.from, to: state.from, t: 0 }
+  return state.t >= 0.5
+    ? { from: state.to, to: state.to, t: 0 }
+    : { from: state.from, to: state.from, t: 0 }
 }
 
 /** Forma que está completamente formada ahora mismo (o null durante la transición). */
@@ -78,6 +80,38 @@ export function settledShape(state: MorphState): number | null {
   if (state.from === state.to || state.t <= 0.02) return state.from
   if (state.t >= 0.98) return state.to
   return null
+}
+
+/** Forma que domina ahora: la de destino a partir de la mitad de la transición. */
+export function dominantShape(state: MorphState): number {
+  return state.t >= 0.5 ? state.to : state.from
+}
+
+/**
+ * Forma elegida a mano (al pulsar una tecnología del stack) que manda sobre el scroll.
+ * `active` indica si sigue fijada; al soltarla, la transición vuelve a la forma del scroll.
+ */
+export interface Pin {
+  from: number
+  to: number
+  start: number
+  active: boolean
+}
+
+/** Duración de la transición al fijar o soltar una forma. */
+export const PIN_MS = 1400
+
+/** Combina el estado del scroll con la forma fijada. Sin forma fijada, manda el scroll. */
+export function applyPin(
+  scroll: MorphState,
+  pin: Pin | null,
+  now: number,
+  durationMs = PIN_MS,
+): MorphState {
+  if (!pin) return scroll
+  const k = clamp01((now - pin.start) / durationMs)
+  if (k >= 1) return pin.active ? { from: pin.to, to: pin.to, t: 0 } : scroll
+  return { from: pin.from, to: pin.to, t: k * k * k * (k * (k * 6 - 15) + 10) }
 }
 
 function clamp01(x: number): number {

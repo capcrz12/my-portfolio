@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { SectionId } from '../content/profile'
 import type { Theme } from '../lib/palette'
+import type { ShapeName } from '../scene/shapes/generated'
 
 export type Quality = 'high' | 'medium' | 'low'
 
@@ -20,6 +21,8 @@ interface ExperienceState {
   /** Texto que el visitante ha moldeado en arcilla. */
   visitorName: string | null
   terminalOpen: boolean
+  /** Forma elegida al pulsar una tecnología del stack; manda sobre el scroll hasta que se mueve. */
+  pinnedShape: ShapeName | null
 
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
@@ -35,6 +38,7 @@ interface ExperienceState {
   setCompany: (company: string | null) => void
   setVisitorName: (name: string | null) => void
   setTerminalOpen: (open: boolean) => void
+  setPinnedShape: (shape: ShapeName | null) => void
 }
 
 const initialTheme = (): Theme =>
@@ -66,6 +70,7 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   company: null,
   visitorName: null,
   terminalOpen: false,
+  pinnedShape: null,
 
   setTheme: (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -89,4 +94,5 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   setCompany: (company) => set({ company }),
   setVisitorName: (visitorName) => set({ visitorName }),
   setTerminalOpen: (terminalOpen) => set({ terminalOpen }),
+  setPinnedShape: (pinnedShape) => set({ pinnedShape }),
 }))

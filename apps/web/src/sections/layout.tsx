@@ -80,14 +80,39 @@ export function H2({ children }: { children: ReactNode }) {
   )
 }
 
-export function Chips({ items }: { items: readonly string[] }) {
+export function Chips({
+  items,
+  pressable,
+}: {
+  items: readonly string[]
+  /** Elementos que se pueden pulsar, con su estado y qué hacer al pulsarlos. */
+  pressable?: {
+    isPressed: (item: string) => boolean
+    onPress: (item: string) => void
+    has: (item: string) => boolean
+  }
+}) {
   return (
     <ul className="flex flex-wrap gap-2">
-      {items.map((item) => (
-        <li key={item} className="clay-chip">
-          {item}
-        </li>
-      ))}
+      {items.map((item) =>
+        pressable?.has(item) ? (
+          <li key={item}>
+            <button
+              type="button"
+              aria-pressed={pressable.isPressed(item)}
+              onClick={() => pressable.onPress(item)}
+              className="clay-chip cursor-pointer gap-1.5 ring-1 ring-accent/50 transition hover:ring-accent aria-pressed:bg-accent aria-pressed:text-white aria-pressed:ring-accent"
+            >
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-70" />
+              {item}
+            </button>
+          </li>
+        ) : (
+          <li key={item} className="clay-chip">
+            {item}
+          </li>
+        ),
+      )}
     </ul>
   )
 }
