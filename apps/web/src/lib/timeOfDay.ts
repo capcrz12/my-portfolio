@@ -48,22 +48,31 @@ export interface DayLight {
   /** Luz principal. */
   key: string
   keyIntensity: number
+  /** Posición de la luz principal: se mueve como el sol, y con ella las sombras. */
+  keyPosition: readonly [number, number, number]
+  /** Opacidad de la sombra en el suelo. */
+  shadow: number
   /** Tono hacia el que se matiza el fondo de la sección y cuánto (0–1). */
   tint: string
   tintAmount: number
 }
 
-/** La tarde es la luz de siempre; el resto la matizan sin perder contraste con el texto. */
+/**
+ * La tarde es la luz de siempre. La mañana entra fría por la izquierda; el atardecer, baja y
+ * naranja por la derecha, con sombras largas; la noche es luz de luna, azul, alta y suave.
+ */
 export const dayLight: Record<Theme, Record<DayPart, DayLight>> = {
   light: {
     morning: {
-      sky: '#eef3ff',
-      ground: '#c8c2b4',
+      sky: '#e4eeff',
+      ground: '#c4c2b6',
       ambient: 0.85,
-      key: '#fff8ec',
-      keyIntensity: 2,
-      tint: '#e9eef0',
-      tintAmount: 0.5,
+      key: '#f2f6ff',
+      keyIntensity: 2.1,
+      keyPosition: [-6, 4, 3],
+      shadow: 0.16,
+      tint: '#e2ebf1',
+      tintAmount: 0.75,
     },
     afternoon: {
       sky: '#fff6ee',
@@ -71,37 +80,45 @@ export const dayLight: Record<Theme, Record<DayPart, DayLight>> = {
       ambient: 0.8,
       key: '#fff2e6',
       keyIntensity: 1.9,
+      keyPosition: [-3, 6, 4],
+      shadow: 0.14,
       tint: '#f3ede4',
       tintAmount: 0,
     },
     sunset: {
-      sky: '#ffd2b0',
-      ground: '#b59aa8',
-      ambient: 0.75,
-      key: '#ffab73',
-      keyIntensity: 2.1,
-      tint: '#f7e0d0',
-      tintAmount: 0.6,
+      sky: '#ffc29a',
+      ground: '#a88aa6',
+      ambient: 0.7,
+      key: '#ff9457',
+      keyIntensity: 2.4,
+      keyPosition: [4.5, 5, 4],
+      shadow: 0.24,
+      tint: '#f9d6bf',
+      tintAmount: 0.85,
     },
     night: {
-      sky: '#c9d3f0',
-      ground: '#8f88a8',
-      ambient: 0.6,
-      key: '#c3d0ff',
-      keyIntensity: 1.5,
-      tint: '#e4e3eb',
-      tintAmount: 0.55,
+      sky: '#b3c2f0',
+      ground: '#746d9a',
+      ambient: 0.55,
+      key: '#aebfff',
+      keyIntensity: 1.4,
+      keyPosition: [1, 7, 3],
+      shadow: 0.08,
+      tint: '#d9dbea',
+      tintAmount: 0.85,
     },
   },
   dark: {
     morning: {
-      sky: '#e6ecff',
-      ground: '#2f2c2a',
+      sky: '#dfe8ff',
+      ground: '#2c2d30',
       ambient: 0.55,
-      key: '#fff0dc',
-      keyIntensity: 1.7,
-      tint: '#1b1d20',
-      tintAmount: 0.5,
+      key: '#eef3ff',
+      keyIntensity: 1.8,
+      keyPosition: [-6, 4, 3],
+      shadow: 0.38,
+      tint: '#181d24',
+      tintAmount: 0.75,
     },
     afternoon: {
       sky: '#f5d9c4',
@@ -109,26 +126,32 @@ export const dayLight: Record<Theme, Record<DayPart, DayLight>> = {
       ambient: 0.5,
       key: '#ffd9b8',
       keyIntensity: 1.6,
+      keyPosition: [-3, 6, 4],
+      shadow: 0.35,
       tint: '#1f1b18',
       tintAmount: 0,
     },
     sunset: {
-      sky: '#ffc9a0',
-      ground: '#3d2630',
-      ambient: 0.55,
-      key: '#ff9f6a',
-      keyIntensity: 1.8,
-      tint: '#26191a',
-      tintAmount: 0.55,
+      sky: '#ffb98c',
+      ground: '#40232c',
+      ambient: 0.5,
+      key: '#ff8a4c',
+      keyIntensity: 2,
+      keyPosition: [4.5, 5, 4],
+      shadow: 0.48,
+      tint: '#2c1917',
+      tintAmount: 0.85,
     },
     night: {
-      sky: '#aebde8',
-      ground: '#1c1a2a',
-      ambient: 0.4,
-      key: '#a9bcff',
-      keyIntensity: 1.3,
-      tint: '#16171f',
-      tintAmount: 0.6,
+      sky: '#9fb2e8',
+      ground: '#1a1830',
+      ambient: 0.38,
+      key: '#9db2ff',
+      keyIntensity: 1.2,
+      keyPosition: [1, 7, 3],
+      shadow: 0.22,
+      tint: '#111522',
+      tintAmount: 0.85,
     },
   },
 }

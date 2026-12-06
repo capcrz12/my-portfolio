@@ -1,7 +1,7 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import { Color, type DirectionalLight, type HemisphereLight } from 'three'
+import { Color, Vector3, type DirectionalLight, type HemisphereLight } from 'three'
 import type { Theme } from '../lib/palette'
 import { dayLight, type DayPart } from '../lib/timeOfDay'
 
@@ -22,7 +22,12 @@ export function SceneLights({
   const light = dayLight[theme][dayPart]
   const hemi = useRef<HemisphereLight>(null)
   const key = useRef<DirectionalLight>(null)
-  const target = useRef({ sky: new Color(), ground: new Color(), key: new Color() })
+  const target = useRef({
+    sky: new Color(),
+    ground: new Color(),
+    key: new Color(),
+    position: new Vector3(),
+  })
 
   // Las luces se acercan poco a poco a la franja actual, sin saltos al cambiar.
   useFrame((_, delta) => {
@@ -38,6 +43,7 @@ export function SceneLights({
     if (d) {
       d.color.lerp(t.key.set(light.key), k)
       d.intensity += (light.keyIntensity - d.intensity) * k
+      d.position.lerp(t.position.set(...light.keyPosition), k)
     }
   })
 
@@ -61,16 +67,16 @@ export function SceneLights({
       <hemisphereLight ref={hemi} args={[light.sky, light.ground, light.ambient]} />
       <directionalLight
         ref={key}
-        position={[-3, 6, 4]}
+        position={light.keyPosition}
         intensity={light.keyIntensity}
         color={light.key}
         castShadow={shadows}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-6}
         shadow-camera-near={0.5}
         shadow-camera-far={20}
       />

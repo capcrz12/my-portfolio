@@ -1,3 +1,4 @@
+import type { DayPart } from '../lib/timeOfDay'
 import type { TerminalText } from '../lib/commands'
 import type { ShapeName } from '../scene/shapes/generated'
 import type { HighlightTechId, PrincipleId, ProjectId, SectionId, StackGroupId } from './profile'
@@ -75,7 +76,10 @@ export interface Content {
   }
   loader: string
   hero: {
+    /** Saludo neutro: el del HTML pre-renderizado, antes de saber la hora del visitante. */
     greeting: string
+    /** Saludo según la franja del día del visitante (lib/timeOfDay.ts). */
+    greetings: Record<DayPart, string>
     /** Saludo del enlace personalizado (?para=Acme). */
     personalGreeting: (company: string) => string
     /** Sufijo del título de la página con enlace personalizado. */

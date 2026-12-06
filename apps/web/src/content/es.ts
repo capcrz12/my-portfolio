@@ -41,6 +41,12 @@ export const es: Content = {
   loader: 'Moldeando',
   hero: {
     greeting: 'Hola, soy',
+    greetings: {
+      morning: 'Buenos días, soy',
+      afternoon: 'Buenas tardes, soy',
+      sunset: 'Buenas tardes, soy',
+      night: 'Buenas noches, soy',
+    },
     personalGreeting: (company) => `Hola, equipo de ${company} 👋 Soy`,
     forCompany: (company) => `para ${company}`,
     role: 'Ingeniero de software full-stack',

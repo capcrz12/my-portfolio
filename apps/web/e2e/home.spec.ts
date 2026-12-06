@@ -75,11 +75,13 @@ test.describe('portada (escritorio)', () => {
     await page.goto('/es?hora=noche')
     const scene = page.locator('[data-day-part]')
     await expect(scene).toHaveAttribute('data-day-part', 'night')
+    await expect(page.locator('#hero')).toContainText('Buenas noches, soy')
 
     const dialog = await openTerminal(page)
     const input = dialog.getByRole('textbox')
     await input.fill('time sunset')
     await input.press('Enter')
     await expect(scene).toHaveAttribute('data-day-part', 'sunset')
+    await expect(page.locator('#hero')).toContainText('Buenas tardes, soy')
   })
 })

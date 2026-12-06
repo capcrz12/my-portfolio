@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { AnimatedHeadline } from '../components/AnimatedHeadline'
+import { ClientOnly } from '../components/ClientOnly'
 import { ArrowIcon } from '../components/Icons'
 import { useContent, useLang } from '../content'
 import { profile } from '../content/profile'
@@ -11,11 +12,17 @@ export function Hero() {
   const t = useContent()
   const lang = useLang()
   const company = useExperience((s) => s.company)
+  const dayPart = useExperience((s) => s.dayPart)
   return (
     <Section id="hero" title={t.nav.sections.hero}>
       <Step shape={company ? 'company' : 'initials'}>
         <p className="fade-up mb-4 text-lg text-muted">
-          {company ? t.hero.personalGreeting(company) : t.hero.greeting}
+          {company ? (
+            t.hero.personalGreeting(company)
+          ) : (
+            // La hora del visitante solo se conoce en el navegador.
+            <ClientOnly fallback={t.hero.greeting}>{t.hero.greetings[dayPart]}</ClientOnly>
+          )}
         </p>
         <h1 className="font-display text-6xl font-semibold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
           <AnimatedHeadline text={profile.name} />

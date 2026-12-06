@@ -41,6 +41,12 @@ export const en: Content = {
   loader: 'Moulding',
   hero: {
     greeting: 'Hi, I’m',
+    greetings: {
+      morning: 'Good morning, I’m',
+      afternoon: 'Good afternoon, I’m',
+      sunset: 'Good evening, I’m',
+      night: 'Good evening, I’m',
+    },
     personalGreeting: (company) => `Hi, ${company} team 👋 I’m`,
     forCompany: (company) => `for ${company}`,
     role: 'Full-stack software engineer',

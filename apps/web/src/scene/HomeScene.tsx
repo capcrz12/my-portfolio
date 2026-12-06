@@ -3,7 +3,17 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer, N8AO, Noise } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { BlendFunction } from 'postprocessing'
-import { Color, Group, InstancedMesh, MathUtils, Plane, Raycaster, Vector2, Vector3 } from 'three'
+import {
+  Color,
+  Group,
+  InstancedMesh,
+  MathUtils,
+  Plane,
+  Raycaster,
+  type ShadowMaterial,
+  Vector2,
+  Vector3,
+} from 'three'
 import type { SectionId } from '../content/profile'
 import { playPop } from '../lib/audio'
 import { lerpHex, sectionTints, type Theme } from '../lib/palette'
@@ -176,6 +186,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
   const intro = useRef({ start: performance.now(), done: false })
   const lastSettled = useRef<number | null>(null)
   const lastBg = useRef('')
+  const shadow = useRef<ShadowMaterial>(null)
   // Matiz del fondo por la franja del día: color y cantidad, que se acercan poco a poco.
   const dayTint = useRef<{
     color: Color
@@ -411,6 +422,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
     // Al cambiar de tema el matiz cambia de golpe, como el fondo; si no, se vería un destello.
     const k = still || dt.theme !== theme ? 1 : 1 - Math.exp(-1.5 * delta)
     dt.theme = theme
+    if (shadow.current) shadow.current.opacity += (light.shadow - shadow.current.opacity) * k
     dt.color.lerp(dt.target.set(light.tint), k)
     dt.amount += (light.tintAmount - dt.amount) * k
     const section = lerpHex(tints[fromSection], tints[toSection], morph.t)
@@ -437,7 +449,7 @@ function Stage({ library, theme, labels, shapeText, labelTarget }: StageProps) {
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.95, 0]} receiveShadow>
         <planeGeometry args={[14, 14]} />
-        <shadowMaterial transparent opacity={theme === 'dark' ? 0.35 : 0.14} />
+        <shadowMaterial ref={shadow} transparent opacity={dayLight[theme].afternoon.shadow} />
       </mesh>
     </group>
   )
