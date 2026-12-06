@@ -76,12 +76,13 @@ export interface Content {
   }
   loader: string
   hero: {
-    /** Saludo neutro: el del HTML pre-renderizado, antes de saber la hora del visitante. */
-    greeting: string
-    /** Saludo según la franja del día del visitante (lib/timeOfDay.ts). */
-    greetings: Record<DayPart, string>
-    /** Saludo del enlace personalizado (?para=Acme). */
-    personalGreeting: (company: string) => string
+    /**
+     * Saludo según la franja del día del visitante (lib/timeOfDay.ts). Con null, el neutro: el del
+     * HTML pre-renderizado, antes de saber la hora.
+     */
+    greeting: (part: DayPart | null) => string
+    /** Saludo del enlace personalizado (?para=Acme), también según la franja del día. */
+    personalGreeting: (company: string, part: DayPart | null) => string
     /** Sufijo del título de la página con enlace personalizado. */
     forCompany: (company: string) => string
     role: string

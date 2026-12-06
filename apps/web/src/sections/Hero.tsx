@@ -18,10 +18,10 @@ export function Hero() {
       <Step shape={company ? 'company' : 'initials'}>
         <p className="fade-up mb-4 text-lg text-muted">
           {company ? (
-            t.hero.personalGreeting(company)
+            t.hero.personalGreeting(company, dayPart)
           ) : (
             // La hora del visitante solo se conoce en el navegador.
-            <ClientOnly fallback={t.hero.greeting}>{t.hero.greetings[dayPart]}</ClientOnly>
+            <ClientOnly fallback={t.hero.greeting(null)}>{t.hero.greeting(dayPart)}</ClientOnly>
           )}
         </p>
         <h1 className="font-display text-6xl font-semibold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">

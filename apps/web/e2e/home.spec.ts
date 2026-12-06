@@ -84,4 +84,9 @@ test.describe('portada (escritorio)', () => {
     await expect(scene).toHaveAttribute('data-day-part', 'sunset')
     await expect(page.locator('#hero')).toContainText('Buenas tardes, soy')
   })
+
+  test('Hora: el enlace personalizado saluda según la hora', async ({ page }) => {
+    await page.goto('/es?para=Acme&hora=manana')
+    await expect(page.locator('#hero')).toContainText('Buenos días, equipo de Acme 👋 Soy')
+  })
 })
