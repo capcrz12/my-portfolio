@@ -304,18 +304,145 @@ export const es: Content = {
       },
       matematicas: {
         name: 'Matemáticas',
-        tagline: 'Plataforma de ejercicios de matemáticas del profesor Juan Manuel Rubio Muñoz.',
+        tagline:
+          'Plataforma de ejercicios de matemáticas en PDF del profesor Juan Manuel Rubio Muñoz.',
         client: 'Juan Manuel Rubio Muñoz, profesor de matemáticas',
         role: 'Diseño y desarrollo',
         problem:
           'El profesor necesitaba una forma sencilla de poner sus ejercicios en PDF a disposición de su alumnado.',
         solution:
-          'Una aplicación web ligera y rápida, desplegada en Vercel, que organiza y sirve los ejercicios en PDF.',
+          'Una plataforma web donde el profesor publica sus hojas, en PDF o en LaTeX, organizadas por categorías, cursos y etiquetas. El alumnado las busca, ve una vista previa y las descarga.',
         decisions: [
-          'SPA con Vite: carga casi instantánea y despliegue estático sin servidor que mantener.',
-          'Diseño tipográfico cuidado para que la lectura sea cómoda.',
+          'Supabase para el login y la base de datos, con seguridad por filas (RLS) en PostgreSQL: el navegador lee el catálogo directamente y solo los administradores pueden escribir.',
+          'Funciones serverless en Vercel para todo lo que necesita secretos: subir, descargar y compilar LaTeX.',
+          'Los PDF en Cloudflare R2, detrás de una capa de almacenamiento que también funciona con disco local o Supabase Storage.',
         ],
-        outcome: 'En producción y en uso por el alumnado.',
+        outcome: 'En uso, en fase de pruebas mientras el profesor añade el catálogo poco a poco.',
+        caseStudy: {
+          summary:
+            'Matemáticas es la plataforma donde el profesor Juan Manuel Rubio Muñoz publica sus hojas de ejercicios. El alumnado navega por categorías y cursos, filtra por dificultad o tiempo, guarda favoritos y descarga los PDF con su cuenta. La web ya está en uso, en fase de pruebas mientras el profesor va subiendo el catálogo poco a poco.',
+          screenshotsNote:
+            'Las capturas usan datos de ejemplo: el catálogo real se está completando y el acceso está restringido durante las pruebas.',
+          screenshots: {
+            home: {
+              alt: 'Portada de Matemáticas: el título «Ejercicios de Matemáticas» sobre una cuadrícula en 3D con símbolos matemáticos flotando, un buscador y el selector de curso.',
+              caption:
+                'Portada. Símbolos en 3D sobre una cuadrícula, buscador y selector del curso del alumno.',
+            },
+            category: {
+              alt: 'Categoría Cálculo con sus subcategorías (Límites, Derivadas, Integrales) y tarjetas de documentos con curso, dificultad, tiempo, etiquetas y descargas.',
+              caption:
+                'Categoría. Árbol de subcategorías y documentos con curso, dificultad, tiempo estimado y etiquetas.',
+            },
+            document: {
+              alt: 'Página del documento «Derivadas: regla de la cadena» con sus datos y un visor que muestra la página 1 de 2 de vista previa, de un total de 6.',
+              caption:
+                'Documento. El visor solo enseña una vista previa (2 de 6 páginas); el PDF completo se descarga con una cuenta.',
+            },
+            mobile: {
+              alt: 'Portada de Matemáticas en un móvil, con el selector de curso, el título y el buscador.',
+              caption: 'Móvil. La misma portada, con la navegación en un menú.',
+            },
+          },
+          architecture: {
+            intro:
+              'Una SPA en React desplegada en Vercel junto a sus funciones serverless. Supabase pone el login y la base de datos, y los archivos viven en Cloudflare R2.',
+            tiers: [
+              {
+                title: 'Frontend · Vercel',
+                items: [
+                  {
+                    name: 'React 19, TypeScript y Vite',
+                    detail:
+                      'React Router para la web pública, el área del alumno y el panel de administración.',
+                  },
+                  {
+                    name: 'TanStack Query',
+                    detail: 'Un hook por recurso, con caché, sobre una capa de servicios.',
+                  },
+                  {
+                    name: 'Tailwind CSS y shadcn/ui',
+                    detail: 'Componentes accesibles sobre Radix, con tema claro y oscuro.',
+                  },
+                  {
+                    name: 'react-pdf y Three.js',
+                    detail: 'El visor de PDF y el fondo en 3D de la portada.',
+                  },
+                ],
+              },
+              {
+                title: 'API · funciones serverless en Vercel',
+                items: [
+                  {
+                    name: 'Subida, descarga y vista previa',
+                    detail:
+                      'Comprueban el token de Supabase y, para escribir, que el usuario sea administrador.',
+                  },
+                  {
+                    name: 'Compilación de LaTeX',
+                    detail:
+                      'Envía el proyecto a un servicio de compilación y guarda el PDF resultante.',
+                  },
+                  {
+                    name: 'SEO',
+                    detail:
+                      'Sitemap dinámico y vista previa de cada documento al compartir el enlace.',
+                  },
+                ],
+              },
+              {
+                title: 'Servicios',
+                items: [
+                  {
+                    name: 'Supabase',
+                    detail: 'Login con correo o Google y PostgreSQL con seguridad por filas (RLS).',
+                  },
+                  {
+                    name: 'Cloudflare R2',
+                    detail: 'Los PDF y los proyectos LaTeX, servidos con enlaces firmados.',
+                  },
+                  { name: 'Resend', detail: 'Avisos por correo de documentos nuevos.' },
+                ],
+              },
+            ],
+            flows: [
+              'El navegador lee categorías, cursos, etiquetas y documentos directamente de Supabase con la clave pública; las políticas RLS solo permiten leer el catálogo y reservan la escritura a los administradores.',
+              'Para el visor, la API devuelve un enlace firmado que caduca a los 30 minutos, y el visor enseña solo las primeras páginas: 2 si el documento tiene menos de 10, o el 20 %.',
+              'Al descargar, la API comprueba la sesión, suma la descarga y la guarda en el historial del alumno.',
+              'El profesor sube un PDF o un proyecto LaTeX comprimido desde el panel; si es LaTeX, la API lo compila y guarda el PDF en R2.',
+              'Al publicar un documento, se avisa por correo a quien tenga en favoritos su categoría, una categoría superior o su curso.',
+              'Si el enlace de un documento lo pide WhatsApp, LinkedIn u otro bot, Vercel lo reconoce por el user-agent y sirve una página con su título y descripción.',
+            ],
+          },
+          challenges: [
+            {
+              title: 'Políticas de acceso que se llamaban a sí mismas',
+              body: 'Para saber si alguien es administrador, las políticas RLS consultaban la tabla de perfiles, y la propia tabla de perfiles tenía una política así: PostgreSQL entraba en recursión infinita. Lo resolví con una función is_admin() con SECURITY DEFINER, que consulta la tabla sin pasar por sus políticas, y la uso en todas las de escritura.',
+            },
+            {
+              title: 'Abrir la web poco a poco',
+              body: 'El catálogo se está completando y la web no podía abrirse a todo el mundo de golpe. Un modo de pruebas con lista de correos permitidos se comprueba tanto en el frontend como en la API, y se activa o desactiva con una variable de entorno, sin tocar código.',
+            },
+            {
+              title: 'Almacenamiento intercambiable',
+              body: 'Una capa con la misma interfaz (subir, leer, borrar, listar y enlace firmado) y tres implementaciones: disco local, Cloudflare R2 y Supabase Storage. En desarrollo no hace falta ninguna credencial de la nube, y cambiar de proveedor es cambiar una variable.',
+            },
+            {
+              title: 'Una SPA que se comparte bien',
+              body: 'Una SPA no tiene título ni descripción hasta que se ejecuta JavaScript, así que al compartir un documento se vería una tarjeta vacía. Una regla de Vercel detecta los bots por el user-agent y les sirve una función que genera las etiquetas Open Graph de ese documento.',
+            },
+            {
+              title: 'Categorías sin límite de profundidad',
+              body: 'Cada categoría apunta a su padre, así que el árbol puede tener los niveles que el profesor necesite. Filtrar una categoría incluye sus descendientes, y los avisos de novedades suben por la cadena para llegar a quien sigue una categoría superior.',
+            },
+          ],
+          differently: [
+            'Tests desde el principio, con Vitest para la lógica y Playwright para los flujos, y CI en cada cambio.',
+            'Tipos generados desde el esquema de Supabase en lugar de escritos a mano.',
+            'Búsqueda de texto completo en PostgreSQL en lugar de traer 200 documentos y filtrarlos en el navegador.',
+            'Diseñar las políticas RLS con is_admin() desde la primera migración, en lugar de corregirlas después.',
+          ],
+        },
       },
       sendadigital: {
         name: 'SendaDigital',
@@ -332,6 +459,96 @@ export const es: Content = {
           'Diseño previo de la interfaz en Figma y planificación en Jira por sprints.',
         ],
         outcome: 'Proyecto defendido como Trabajo Fin de Grado en 2024.',
+        caseStudy: {
+          summary:
+            'SendaDigital es mi Trabajo Fin de Grado: una web para descubrir, publicar y compartir rutas de senderismo. Cada ruta se sube como un archivo GPX y se ve sobre un mapa 3D del relieve, con su perfil de elevación, sus estadísticas y las fotos del recorrido colocadas donde se hicieron.',
+          screenshots: {},
+          architecture: {
+            intro:
+              'Dos repositorios: un frontend en Angular con renderizado en servidor y una API en FastAPI desplegada en Render, con MySQL como base de datos.',
+            tiers: [
+              {
+                title: 'Frontend · Angular 17',
+                items: [
+                  {
+                    name: 'Componentes standalone y SSR',
+                    detail:
+                      'Renderizado en servidor con Express. Un interceptor añade el token y unos guards protegen el perfil, la nueva ruta y la edición.',
+                  },
+                  {
+                    name: 'MapTiler SDK (MapLibre GL)',
+                    detail: 'Mapa con relieve 3D a partir de un modelo digital del terreno.',
+                  },
+                  {
+                    name: 'togeojson, Chart.js y exifr',
+                    detail:
+                      'Convertir el GPX, dibujar el perfil de elevación y leer la posición GPS de las fotos.',
+                  },
+                ],
+              },
+              {
+                title: 'API · FastAPI en Render',
+                items: [
+                  {
+                    name: 'Routers de usuarios, rutas y verificación',
+                    detail: 'Rutas, imágenes, seguidores, perfil y registro.',
+                  },
+                  {
+                    name: 'JWT y bcrypt',
+                    detail: 'Login con python-jose y contraseñas con passlib.',
+                  },
+                ],
+              },
+              {
+                title: 'Datos',
+                items: [
+                  {
+                    name: 'MySQL',
+                    detail: 'Usuarios, rutas, imágenes y relaciones de seguimiento.',
+                  },
+                  {
+                    name: 'Archivos de la API',
+                    detail: 'Los GPX y las fotos, servidos como estáticos.',
+                  },
+                  { name: 'Gmail SMTP', detail: 'Correo de verificación al registrarse.' },
+                ],
+              },
+            ],
+            flows: [
+              'Al elegir un GPX, el navegador lo convierte a GeoJSON y calcula distancia, desnivel positivo y negativo, altitud máxima y mínima, velocidad media y tiempo estimado antes de subir nada.',
+              'La ruta se envía en un formulario multipart (los datos en JSON y el GPX); la API guarda el archivo y la fila en MySQL, y suma los kilómetros al total del usuario.',
+              'De cada foto, el navegador lee las coordenadas EXIF y solo acepta las tomadas cerca del trazado; la API las guarda con su posición.',
+              'Al abrir una ruta, el mapa descarga su GPX, lo dibuja tramo a tramo sobre el terreno 3D y encuadra el recorrido; debajo, Chart.js pinta el perfil de elevación.',
+              'Al registrarse, la API guarda el usuario de forma provisional y envía un correo con un token; al abrir el enlace, la cuenta queda creada.',
+              'El inicio muestra las rutas de los usuarios que sigues, y el explorador las sitúa todas en el mapa.',
+            ],
+          },
+          challenges: [
+            {
+              title: 'Del GPX al relieve en 3D',
+              body: 'Un GPX es XML con puntos de latitud, longitud y altitud. Lo convierto a GeoJSON en el navegador y lo dibujo sobre un mapa con un modelo digital del terreno, con la cámara inclinada; el mapa se ajusta y se limita al área de la ruta para que no se pierda.',
+            },
+            {
+              title: 'Estadísticas sin esperar al servidor',
+              body: 'La distancia sale de sumar la fórmula del haversine entre cada par de puntos, y el desnivel, de acumular las subidas y las bajadas. Todo se calcula en el navegador al elegir el archivo, así el usuario ve los datos de su ruta antes de publicarla.',
+            },
+            {
+              title: 'Rutas que empiezan en el mismo sitio',
+              body: 'Muchas rutas salen del mismo aparcamiento, y en el explorador sus marcadores quedaban uno encima de otro. Al guardar una ruta, si ya hay otra en ese punto, la API desplaza el marcador alrededor del original, ampliando el radio en cada vuelta, hasta encontrar un hueco libre.',
+            },
+            {
+              title: 'Fotos en su lugar del recorrido',
+              body: 'Las fotos del móvil guardan su posición GPS en los metadatos EXIF. Con exifr la leo antes de subirlas, descarto las que están lejos del trazado y coloco el resto en el mapa donde se hicieron.',
+            },
+          ],
+          differently: [
+            'Recalcular las estadísticas en el servidor a partir del GPX, en lugar de fiarse de las que envía el navegador.',
+            'Guardar los GPX y las fotos en un almacenamiento de objetos (S3 o R2): en el plan gratuito de Render el disco no persiste entre despliegues.',
+            'Un ORM con migraciones y un pool de conexiones, en lugar de SQL a mano y una conexión nueva por consulta.',
+            'Consultas geográficas con índices espaciales para buscar rutas por zona.',
+            'CORS limitado al dominio del frontend, y tests de la API con pytest y de los flujos con Playwright, con CI.',
+          ],
+        },
       },
     },
     caseStudy: {

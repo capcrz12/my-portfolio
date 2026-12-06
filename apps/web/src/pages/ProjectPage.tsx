@@ -99,7 +99,7 @@ export function ProjectPage() {
                 {l.demo} <ExternalIcon />
               </a>
             )}
-            {meta.repo?.map((r) => (
+            {meta.repo?.map((r, _, all) => (
               <a
                 key={r}
                 href={r}
@@ -108,6 +108,8 @@ export function ProjectPage() {
                 className="clay-card inline-flex items-center gap-2 !rounded-full px-4 py-2.5 text-sm font-semibold"
               >
                 <GitHubIcon /> {l.repo}
+                {/* Con varios repositorios (frontend y API), el nombre de cada uno los distingue. */}
+                {all.length > 1 && ` · ${r.split('/').pop()}`}
               </a>
             ))}
           </div>
@@ -118,6 +120,9 @@ export function ProjectPage() {
             <h2 id="screenshots" className="font-display text-3xl font-semibold">
               {c.screenshotsTitle}
             </h2>
+            {study.screenshotsNote && (
+              <p className="mt-2 max-w-3xl text-sm text-muted">{study.screenshotsNote}</p>
+            )}
             <div className="mt-6 grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_220px]">
               <div className="grid gap-8">{desktop.map(screenshot)}</div>
               {mobile.length > 0 && (
