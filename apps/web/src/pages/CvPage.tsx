@@ -32,26 +32,40 @@ export function CvPage() {
         </div>
 
         <article className="clay-card p-8 md:p-12 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-          <header className="border-b border-line pb-6">
-            <h1 className="font-display text-5xl font-semibold tracking-tight">
-              {profile.fullName}
-            </h1>
-            <p className="mt-2 text-xl">{t.hero.role}</p>
-            <p className="text-muted">{t.hero.degree}</p>
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              <li>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </li>
-              <li>
-                <a href={profile.links.linkedin}>linkedin.com/in/carlosperezcruz</a>
-              </li>
-              <li>
-                <a href={profile.links.github}>github.com/capcrz12</a>
-              </li>
-              <li>
-                {t.about.location} · {t.contact.availability}
-              </li>
-            </ul>
+          <header className="grid gap-5 border-b border-line pb-6 sm:grid-cols-[auto_minmax(0,1fr)] print:grid-cols-[auto_minmax(0,1fr)]">
+            {/* En escritorio y en el PDF ocupa toda la altura de la cabecera: la celda se
+                estira con el texto y la imagen, absoluta, no influye en esa altura. */}
+            <div className="relative size-24 sm:aspect-square sm:h-full sm:w-auto print:aspect-square print:h-full print:w-auto">
+              <img
+                src="/img/carlos.webp"
+                alt={t.about.photoAlt}
+                width={192}
+                height={192}
+                decoding="async"
+                className="absolute inset-0 size-full rounded-[1.6rem] object-cover shadow-lg ring-4 ring-surface print:rounded-2xl print:shadow-none print:ring-0"
+              />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-display text-5xl font-semibold tracking-tight">
+                {profile.fullName}
+              </h1>
+              <p className="mt-2 text-xl">{t.hero.role}</p>
+              <p className="text-muted">{t.hero.degree}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <li>
+                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                </li>
+                <li>
+                  <a href={profile.links.linkedin}>linkedin.com/in/carlosperezcruz</a>
+                </li>
+                <li>
+                  <a href={profile.links.github}>github.com/capcrz12</a>
+                </li>
+                <li>
+                  {t.about.location} · {t.contact.availability}
+                </li>
+              </ul>
+            </div>
           </header>
 
           <section className="mt-8 print-break-avoid">
