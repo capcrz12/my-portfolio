@@ -25,7 +25,8 @@ Cada tarea (funcionalidad, arreglo, documentación…) sigue estos pasos, en ord
    ```
    Si el cambio es visual, comprobarlo además en el navegador (móvil y escritorio, tema claro y oscuro).
 6. **Abrir la PR** con `gh pr create`. Una PR por tarea. La descripción empieza por `Cierra #<número>` e incluye «Qué cambia» y «Cómo se ha probado».
-7. **Mergear** cuando la CI esté en verde:
+7. **Esperar el visto bueno de Carlos.** Con la CI en verde, avisarle con el enlace de la PR y no mergear hasta que lo apruebe.
+8. **Mergear** solo tras su aprobación:
    ```sh
    gh pr checks --watch
    gh pr merge --merge --delete-branch
