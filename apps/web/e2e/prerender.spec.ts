@@ -65,6 +65,25 @@ test.describe('HTML pre-renderizado, sin JavaScript', () => {
   }
 })
 
+test.describe('certificaciones sin JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('la portada trae las insignias y el CV su lista', async ({ page }) => {
+    await page.goto('/en')
+    const section = page.locator('#certifications')
+    await expect(section.getByRole('heading', { name: 'Still learning' })).toBeVisible()
+    await expect(section.getByRole('link', { name: 'Verify Claude 101' })).toHaveAttribute(
+      'href',
+      'https://academy.claude.com/verify/87f70221290e7262ace1c872cf80227a',
+    )
+    await expect(section.locator('time').first()).toHaveText('December 2026')
+    await page.goto('/es/cv')
+    await expect(
+      page.getByRole('link', { name: 'AI Fluency: Framework and foundations' }),
+    ).toBeVisible()
+  })
+})
+
 test('al arrancar React no quedan metadatos duplicados ni errores', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/es/proyectos/entescultor')

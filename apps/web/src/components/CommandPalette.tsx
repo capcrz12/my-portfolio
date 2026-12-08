@@ -7,8 +7,6 @@ import { completeCommand, runCommand, type Action } from '../lib/commands'
 import { scrollToId } from '../lib/scroll'
 import { useExperience } from '../store/experience'
 
-const CERTIFICATE_URL = 'https://threejs-journey.com/certificate/view/53367/threejs-journey'
-
 interface Entry {
   id: number
   kind: 'input' | 'output'
@@ -94,7 +92,6 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         linkedin: profile.links.linkedin,
         github: profile.links.github,
         email: profile.email,
-        certificate: CERTIFICATE_URL,
       },
     })
     const entries: Entry[] = [

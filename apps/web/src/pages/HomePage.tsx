@@ -11,6 +11,7 @@ import { coarsePointer } from '../lib/pointer'
 import { startSmoothScroll } from '../lib/scroll'
 import { supportsWebGL2 } from '../lib/webgl'
 import { About } from '../sections/About'
+import { Certifications } from '../sections/Certifications'
 import { Contact } from '../sections/Contact'
 import { Experience } from '../sections/Experience'
 import { Footer } from '../sections/Footer'
@@ -72,6 +73,7 @@ export function HomePage() {
         <Principles />
         <Stack />
         <Projects />
+        <Certifications />
         <Play />
         <Contact />
       </main>

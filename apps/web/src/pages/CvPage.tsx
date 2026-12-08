@@ -3,6 +3,7 @@ import { Header } from '../components/Header'
 import { Seo } from '../components/Seo'
 import { useContent, useLang } from '../content'
 import {
+  certificationsByIssuer,
   PROJECT_IDS,
   profile,
   projectMeta,
@@ -147,24 +148,26 @@ export function CvPage() {
                 {e.certificationsTitle}
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
-                {e.certifications.map((c) => (
-                  <li key={c.url}>
-                    <a
-                      href={c.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold underline underline-offset-4"
-                    >
-                      {c.name}
-                    </a>
-                    <p className="text-muted">
-                      {c.issuer} · {c.date}
-                    </p>
-                    <p className="break-all font-mono text-[10px] text-muted">
-                      {c.url.replace('https://', '')}
-                    </p>
-                  </li>
-                ))}
+                {certificationsByIssuer()
+                  .flatMap((g) => g.items)
+                  .map((c) => (
+                    <li key={c.id}>
+                      <a
+                        href={c.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold underline underline-offset-4"
+                      >
+                        {c.name}
+                      </a>
+                      <p className="text-muted">
+                        {t.certifications.issuers[c.issuer]} · {t.certifications.issued(c.issued)}
+                      </p>
+                      <p className="break-all font-mono text-[10px] text-muted">
+                        {c.url.replace('https://', '')}
+                      </p>
+                    </li>
+                  ))}
               </ul>
             </section>
           </div>

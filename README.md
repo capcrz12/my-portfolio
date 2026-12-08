@@ -24,7 +24,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 
 ## Características
 
-- 🧱 **Escena de partículas de arcilla**: hasta 6.000 bolitas dibujadas con **una sola draw call** (`InstancedMesh`) que se transforman en 19 formas: iniciales, un avión, un satélite, logos…
+- 🧱 **Escena de partículas de arcilla**: hasta 6.000 bolitas dibujadas con **una sola draw call** (`InstancedMesh`) que se transforman en 20 formas: iniciales, un avión, un satélite, logos, una medalla…
 - 📜 **El scroll como línea de tiempo**: cada bloque de contenido declara su forma (`data-shape`) y un _director de escena_ (una función pura con tests) convierte la posición del scroll en «forma de origen → forma de destino + progreso».
 - ⚡ **Morphing en la GPU**: las formas se suben como textura de datos y el vertex shader interpola cada bolita con su propio retraso y una curva de muelle.
 - 📉 **Calidad adaptativa**: `PerformanceMonitor` baja el número de bolitas, la resolución y la oclusión ambiental si el dispositivo no llega a buenos FPS.
@@ -34,6 +34,7 @@ Portfolio personal de un ingeniero de software full-stack, hecho con React, Type
 - ✉️ **Formulario de contacto** que envía el mensaje directamente al correo con [Web3Forms](https://web3forms.com), sin backend propio.
 - ⌨️ **Terminal** con `Ctrl/⌘+K` o `/`: `help`, `whoami`, `projects`, `cv`, `theme dark`, `time night`, `clay <texto>`… (y algún easter egg).
 - 🔤 **Tu nombre en arcilla**: escribe un texto y las bolitas lo moldean; el enlace se puede compartir.
+- 🏅 **Certificaciones** con su insignia y enlace de verificación, agrupadas por emisor (Claude Academy, Three.js Journey). Añadir una es poner su imagen y una entrada en `content/profile.ts`.
 - 📄 **CV imprimible** en `/cv` («Descargar PDF» con estilos de impresión).
 - 🔬 **Laboratorio** en `/how-its-built`: la escena en directo con controles, estadísticas de rendimiento y hasta 50.000 partículas.
 - 🌅 **Luz según la hora**: la escena cambia de ambiente de mañana, tarde, atardecer y noche con la hora del visitante (se puede forzar con `?hora=noche` o `time night` en la terminal).
@@ -95,7 +96,7 @@ flowchart LR
 
 ### Cómo funciona la escena
 
-1. **Precálculo** (`tools/shape-baker`): en Node, `MeshSurfaceSampler` reparte 6.000 puntos sobre cada forma, en orden aleatorio, y los guarda cuantizados a `Int16` en `shapes.bin` (798 KB). Como el orden es aleatorio, cualquier prefijo sirve como versión con menos bolitas para el móvil.
+1. **Precálculo** (`tools/shape-baker`): en Node, `MeshSurfaceSampler` reparte 6.000 puntos sobre cada forma, en orden aleatorio, y los guarda cuantizados a `Int16` en `shapes.bin` (840 KB). Como el orden es aleatorio, cualquier prefijo sirve como versión con menos bolitas para el móvil.
 2. **Carga** (`scene/shapes/loadShapes.ts`): el binario se descarga en _streaming_ (con barra de progreso), se decodifica y se sube a la GPU como una `DataTexture`.
 3. **Director** (`scene/director.ts`): mide dónde queda centrado cada bloque con `data-shape` y traduce el scroll actual en `{ from, to, t }`.
 4. **Shader** (`scene/clayMaterial.ts` + `shaders/`): un `MeshPhysicalMaterial` extendido con `onBeforeCompile` lee las dos posiciones de cada bolita y las interpola; la iluminación de three.js se conserva intacta.

@@ -20,10 +20,78 @@ export const SECTION_IDS = [
   'principles',
   'stack',
   'projects',
+  'certifications',
   'play',
   'contact',
 ] as const
 export type SectionId = (typeof SECTION_IDS)[number]
+
+/** Emisores de certificaciones, en el orden en que se muestran sus grupos. */
+export const CERTIFICATION_ISSUERS = ['claudeAcademy', 'threejsJourney'] as const
+export type CertificationIssuer = (typeof CERTIFICATION_ISSUERS)[number]
+
+export interface Certification {
+  id: string
+  /** Nombre oficial del curso; no se traduce. */
+  name: string
+  issuer: CertificationIssuer
+  /** Fecha de emisión (AAAA-MM-DD). */
+  issued: string
+  /** Página pública donde se verifica. */
+  url: string
+  /** Imagen de la insignia en `public/` (480 px de ancho). */
+  image?: { src: string; width: number; height: number }
+}
+
+const badge = (id: string) => ({ src: `/img/certifications/${id}.webp`, width: 480, height: 327 })
+
+/**
+ * Certificaciones. Para añadir una: su imagen en `public/img/certifications/<id>.webp`
+ * y una entrada aquí. Dentro de cada emisor se muestran de la más reciente a la más antigua.
+ */
+export const certifications: readonly Certification[] = [
+  {
+    id: 'claude-code-101',
+    name: 'Claude Code 101',
+    issuer: 'claudeAcademy',
+    issued: '2026-12-08',
+    url: 'https://academy.claude.com/verify/fab486b938b52b77fbccfd513a565fb1',
+    image: badge('claude-code-101'),
+  },
+  {
+    id: 'claude-101',
+    name: 'Claude 101',
+    issuer: 'claudeAcademy',
+    issued: '2026-12-08',
+    url: 'https://academy.claude.com/verify/87f70221290e7262ace1c872cf80227a',
+    image: badge('claude-101'),
+  },
+  {
+    id: 'ai-fluency-framework-foundations',
+    name: 'AI Fluency: Framework and foundations',
+    issuer: 'claudeAcademy',
+    issued: '2026-12-08',
+    url: 'https://academy.claude.com/verify/d3fec81dae43684870068fd0080bed66',
+    image: badge('ai-fluency-framework-foundations'),
+  },
+  {
+    id: 'threejs-journey',
+    name: 'Three.js Journey',
+    issuer: 'threejsJourney',
+    issued: '2026-12-01',
+    url: 'https://threejs-journey.com/certificate/view/53367/threejs-journey',
+  },
+]
+
+/** Certificaciones agrupadas por emisor, cada grupo de la más reciente a la más antigua. */
+export function certificationsByIssuer() {
+  return CERTIFICATION_ISSUERS.map((issuer) => ({
+    issuer,
+    items: certifications
+      .filter((c) => c.issuer === issuer)
+      .sort((a, b) => b.issued.localeCompare(a.issued)),
+  })).filter((g) => g.items.length > 0)
+}
 
 export const PRINCIPLE_IDS = ['clean', 'scalable', 'maintainable', 'agile'] as const
 export type PrincipleId = (typeof PRINCIPLE_IDS)[number]

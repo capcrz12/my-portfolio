@@ -26,6 +26,7 @@ export const en: Content = {
       principles: 'Principles',
       stack: 'Stack',
       projects: 'Projects',
+      certifications: 'Certifications',
       play: 'Play',
       contact: 'Contact',
     },
@@ -111,14 +112,22 @@ export const en: Content = {
     languagesTitle: 'Languages',
     languages: ['Spanish · native', 'English · B2 (Trinity)', 'French · B1 (EOI)'],
     certificationsTitle: 'Certifications',
-    certifications: [
-      {
-        name: 'Three.js Journey',
-        issuer: 'Bruno Simon',
-        date: 'December 2026',
-        url: 'https://threejs-journey.com/certificate/view/53367/threejs-journey',
-      },
-    ],
+    certificationsLink: (count) => `See all ${count} certifications`,
+  },
+  certifications: {
+    title: 'Still learning',
+    intro:
+      'Courses I have completed, each with a verifiable badge. Right now: AI-assisted development with Claude, and 3D graphics on the web.',
+    issuers: {
+      claudeAcademy: 'Claude Academy · Anthropic',
+      threejsJourney: 'Three.js Journey · Bruno Simon',
+    },
+    verify: 'Verify',
+    issued: (date) =>
+      new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+        new Date(date),
+      ),
+    badgeAlt: (name) => `${name} course badge`,
   },
   principles: {
     title: 'Principles',
@@ -604,6 +613,7 @@ export const en: Content = {
       principles: 'go to Principles',
       stack: 'go to Stack',
       projects: 'go to Projects',
+      certifications: 'go to Certifications',
       play: 'go to Play',
       contact: 'go to Contact',
       cv: 'open the CV',
@@ -616,7 +626,6 @@ export const en: Content = {
       linkedin: 'open my LinkedIn',
       github: 'open my GitHub',
       email: 'send me an email',
-      certificate: 'see the Three.js Journey certificate',
       'sudo hire carlos': '🤫',
       clear: 'clear the screen',
       exit: 'close the terminal',
@@ -664,6 +673,7 @@ export const en: Content = {
     mountains: 'Mountain terrain with a route.',
     pedestal: 'A clay plinth.',
     paperPlane: 'A paper plane.',
+    medal: 'A medal with its ribbon.',
   },
   shapeText: (text) => `The word “${text}” made of clay beads.`,
   cv: {
@@ -704,7 +714,7 @@ export const en: Content = {
       {
         title: 'Pre-baked shapes',
         body: [
-          'Shapes are generated once in Node with MeshSurfaceSampler: 19 shapes of 6,000 points, quantised to Int16 (798 KB).',
+          'Shapes are generated once in Node with MeshSurfaceSampler: 20 shapes of 6,000 points, quantised to Int16 (840 KB).',
           'Point order is random, so any prefix is a uniform subsample: mobile uses fewer beads without changing anything else.',
           'In the browser the shapes are uploaded to the GPU as a data texture, and the shader reads them with texelFetch using each instance’s index.',
         ],

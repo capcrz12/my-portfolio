@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SHAPE_NAMES } from '../scene/shapes/generated'
-import { PROJECT_IDS, projectMeta } from './profile'
+import { certifications, certificationsByIssuer, PROJECT_IDS, projectMeta } from './profile'
 import { detectLang, dictionaries, projectPath, swapLangInPath } from './index'
 
 /** Estructura de un objeto: claves y longitudes de arrays, sin los textos. */
@@ -69,5 +69,40 @@ describe('casos de estudio', () => {
     expect(study?.challenges.length).toBeGreaterThan(0)
     expect(study?.differently.length).toBeGreaterThan(0)
     expect(projectMeta.entescultor.screenshots?.length).toBeGreaterThan(0)
+  })
+})
+
+describe('certificaciones', () => {
+  // Rutas de las imágenes que existen en public/, sin tipos de Node.
+  const images = Object.keys(import.meta.glob('../../public/img/certifications/*')).map((f) =>
+    f.replace('../../public', ''),
+  )
+
+  it('cada insignia tiene su imagen en public/ y no sobra ninguna', () => {
+    const used = certifications.flatMap((c) => (c.image ? [c.image.src] : []))
+    expect(used.sort()).toEqual([...images].sort())
+  })
+
+  it('los ids son únicos, las fechas válidas y las URLs públicas', () => {
+    expect(new Set(certifications.map((c) => c.id)).size).toBe(certifications.length)
+    for (const c of certifications) {
+      expect(c.issued).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(Number.isNaN(Date.parse(c.issued))).toBe(false)
+      expect(c.url).toMatch(/^https:\/\//)
+    }
+  })
+
+  it('agrupa por emisor, de la más reciente a la más antigua, sin perder ninguna', () => {
+    const groups = certificationsByIssuer()
+    expect(groups.flatMap((g) => g.items)).toHaveLength(certifications.length)
+    for (const g of groups) {
+      const dates = g.items.map((c) => c.issued)
+      expect(dates).toEqual([...dates].sort().reverse())
+    }
+  })
+
+  it('formatea la fecha en cada idioma', () => {
+    expect(dictionaries.es.certifications.issued('2026-12-08')).toBe('diciembre de 2026')
+    expect(dictionaries.en.certifications.issued('2026-12-08')).toBe('December 2026')
   })
 })

@@ -1,7 +1,14 @@
 import type { DayPart } from '../lib/timeOfDay'
 import type { TerminalText } from '../lib/commands'
 import type { ShapeName } from '../scene/shapes/generated'
-import type { HighlightTechId, PrincipleId, ProjectId, SectionId, StackGroupId } from './profile'
+import type {
+  CertificationIssuer,
+  HighlightTechId,
+  PrincipleId,
+  ProjectId,
+  SectionId,
+  StackGroupId,
+} from './profile'
 
 export const LANGS = ['es', 'en'] as const
 export type Lang = (typeof LANGS)[number]
@@ -14,13 +21,6 @@ export interface ExperienceItem {
   summary: string
   highlights: string[]
   tech: string[]
-}
-
-export interface Certification {
-  name: string
-  issuer: string
-  date: string
-  url: string
 }
 
 /** Caso de estudio largo de un proyecto, en su página propia (/es/proyectos/:id). */
@@ -107,7 +107,17 @@ export interface Content {
     languagesTitle: string
     languages: string[]
     certificationsTitle: string
-    certifications: Certification[]
+    /** Enlace a la sección de certificaciones; recibe cuántas hay. */
+    certificationsLink: (count: number) => string
+  }
+  certifications: {
+    title: string
+    intro: string
+    issuers: Record<CertificationIssuer, string>
+    verify: string
+    /** Fecha de emisión ya formateada, p. ej. «diciembre de 2026». */
+    issued: (date: string) => string
+    badgeAlt: (name: string) => string
   }
   principles: {
     title: string
