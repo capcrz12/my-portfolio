@@ -21,7 +21,12 @@ export function startSmoothScroll(): () => void {
 export function scrollToId(id: string): void {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { offset: 0 })
-  else el.scrollIntoView({ behavior: 'smooth' })
+  if (lenis) {
+    // Lenis calcula el destino con su scroll interno, que solo se actualiza con el evento
+    // `scroll`. Si la página se acaba de mover sin él (un `focus()`, un salto nativo…), ese valor
+    // está desfasado y el destino sale mal: se sincroniza antes.
+    lenis.resize()
+    lenis.scrollTo(el, { offset: 0 })
+  } else el.scrollIntoView({ behavior: 'smooth' })
   el.focus({ preventScroll: true })
 }

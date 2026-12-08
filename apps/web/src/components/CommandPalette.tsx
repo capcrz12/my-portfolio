@@ -31,7 +31,8 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     input.current?.focus()
-    return () => previous?.focus()
+    // Sin mover la página: si el comando lleva a una sección, ya se encarga `goTo`.
+    return () => previous?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
