@@ -55,3 +55,14 @@ Cada tarea (funcionalidad, arreglo, documentación…) sigue estos pasos, en ord
 - Sin atribución de Claude en commits ni PRs (nada de `Co-Authored-By` ni «Generated with Claude Code»).
 - Textos de issues y PRs en español.
 - Decisiones de arquitectura relevantes: un ADR en [docs/adr/](docs/adr/).
+
+## Hooks
+
+`.claude/settings.json` refuerza parte de estas reglas con hooks (scripts en `.claude/hooks/`):
+
+- `gh pr merge` siempre pide confirmación.
+- `git commit` y `git push` se bloquean en `main`, igual que cualquier push a `main`.
+- Se bloquean commits, PRs e issues que lleven atribución de Claude; además, el ajuste `attribution` está vacío.
+- Cada archivo editado se formatea con Prettier (respeta `.prettierignore`).
+
+Si un hook bloquea algo, se corrige la causa; no se desactiva el hook.

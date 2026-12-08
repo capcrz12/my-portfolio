@@ -16,3 +16,6 @@ test-results/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Claude Code (ajustes personales)
+.claude/settings.local.json
