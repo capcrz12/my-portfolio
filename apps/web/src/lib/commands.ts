@@ -40,7 +40,7 @@ export interface TerminalText {
 
 export interface CommandContext {
   text: TerminalText
-  links: { linkedin: string; github: string; email: string; certificate: string }
+  links: { linkedin: string; github: string; email: string }
 }
 
 const SECTIONS = [
@@ -49,6 +49,7 @@ const SECTIONS = [
   'principles',
   'stack',
   'projects',
+  'certifications',
   'play',
   'contact',
 ] as const
@@ -67,7 +68,6 @@ export const COMMANDS = [
   'linkedin',
   'github',
   'email',
-  'certificate',
   'sudo hire carlos',
   'clear',
   'exit',
@@ -84,6 +84,10 @@ export function runCommand(input: string, { text, links }: CommandContext): Comm
   const arg = rest.join(' ')
 
   if (line.toLowerCase() === 'sudo hire carlos') return ok(text.hire, { type: 'hire' })
+  // Antes abría el certificado de Three.js; ahora lleva a la sección con todos.
+  if (command === 'certificate') {
+    return ok([text.going('certifications')], { type: 'scroll', id: 'certifications' })
+  }
   if ((SECTIONS as readonly string[]).includes(command)) {
     return ok([text.going(command)], { type: 'scroll', id: command as SectionId })
   }
@@ -118,7 +122,6 @@ export function runCommand(input: string, { text, links }: CommandContext): Comm
       return ok([text.usage('clay …')])
     case 'linkedin':
     case 'github':
-    case 'certificate':
       return ok([links[command]], { type: 'open', url: links[command] })
     case 'email':
       return ok([links.email], { type: 'open', url: `mailto:${links.email}` })

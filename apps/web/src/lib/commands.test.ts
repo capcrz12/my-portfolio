@@ -8,7 +8,6 @@ const ctx: CommandContext = {
     linkedin: 'https://linkedin.example',
     github: 'https://github.example',
     email: 'me@example.com',
-    certificate: 'https://cert.example',
   },
 }
 
@@ -39,6 +38,12 @@ describe('terminal', () => {
     expect(runCommand('clay', ctx).actions).toEqual([])
   })
 
+  it('certificate lleva a la sección de certificaciones', () => {
+    expect(runCommand('certificate', ctx).actions).toEqual([
+      { type: 'scroll', id: 'certifications' },
+    ])
+  })
+
   it('abre enlaces y el correo', () => {
     expect(runCommand('github', ctx).actions).toEqual([
       { type: 'open', url: 'https://github.example' },
@@ -57,7 +62,7 @@ describe('terminal', () => {
 
   it('completa por prefijo', () => {
     expect(completeCommand('pro')).toEqual(['projects'])
-    expect(completeCommand('c')).toEqual(['contact', 'cv', 'clay', 'certificate', 'clear'])
+    expect(completeCommand('c')).toEqual(['certifications', 'contact', 'cv', 'clay', 'clear'])
     expect(completeCommand('')).toEqual([])
   })
 })

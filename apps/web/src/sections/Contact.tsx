@@ -79,7 +79,7 @@ ${name} · ${email}`)
     <Section id="contact" title={t.nav.sections.contact}>
       <Step shape="paperPlane">
         <Card keepOnMobile>
-          <Eyebrow>07 · {t.nav.sections.contact}</Eyebrow>
+          <Eyebrow>08 · {t.nav.sections.contact}</Eyebrow>
           <H2>{c.title}</H2>
           <p className="mt-4 leading-relaxed text-fg/90">{c.intro}</p>
           <form onSubmit={submit} className="mt-6 space-y-4">

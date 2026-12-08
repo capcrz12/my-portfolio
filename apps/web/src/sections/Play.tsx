@@ -65,7 +65,7 @@ export function Play() {
     <Section id="play" title={t.nav.sections.play}>
       <Step shape="visitor">
         <Card>
-          <Eyebrow>06 · {t.nav.sections.play}</Eyebrow>
+          <Eyebrow>07 · {t.nav.sections.play}</Eyebrow>
           <H2>{p.title}</H2>
           <p className="mt-4 leading-relaxed text-fg/90">{p.intro}</p>
           <form onSubmit={submit} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">

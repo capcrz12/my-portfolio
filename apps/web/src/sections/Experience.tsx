@@ -1,6 +1,7 @@
 import { Expandable } from '../components/Expandable'
-import { ExternalIcon } from '../components/Icons'
 import { useContent } from '../content'
+import { certifications, certificationsByIssuer } from '../content/profile'
+import { scrollToId } from '../lib/scroll'
 import type { ShapeName } from '../scene/shapes/generated'
 import { Card, Chips, Eyebrow, H2, Section, Step } from './layout'
 
@@ -64,23 +65,21 @@ export function Experience() {
             </div>
             <div>
               <h3 className="font-semibold">{e.certificationsTitle}</h3>
-              <ul className="mt-1 space-y-1">
-                {e.certifications.map((c) => (
-                  <li key={c.url}>
-                    <a
-                      href={c.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-fg/85 underline decoration-terracotta/60 underline-offset-4 hover:text-accent"
-                    >
-                      {c.name} <ExternalIcon />
-                    </a>
-                    <p className="text-muted">
-                      {c.issuer} · {c.date}
-                    </p>
-                  </li>
+              <ul className="mt-1 text-fg/85">
+                {certificationsByIssuer().map((g) => (
+                  <li key={g.issuer}>{t.certifications.issuers[g.issuer]}</li>
                 ))}
               </ul>
+              <a
+                href="#certifications"
+                onClick={(ev) => {
+                  ev.preventDefault()
+                  scrollToId('certifications')
+                }}
+                className="mt-1 inline-block text-fg/85 underline decoration-terracotta/60 underline-offset-4 hover:text-accent"
+              >
+                {e.certificationsLink(certifications.length)} →
+              </a>
             </div>
           </div>
         </Card>

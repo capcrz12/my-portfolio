@@ -721,6 +721,46 @@ function mountains() {
   )
 }
 
+// Medalla con su cinta, para Certificaciones. Generador propio: no cambia el resto de formas.
+function medal() {
+  return isolated(20261208, () => {
+    // Estrella de cinco puntas en relieve sobre la cara de la medalla.
+    const star = new THREE.Shape()
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 0.22 : 0.52
+      const a = Math.PI / 2 + (i * Math.PI) / 5
+      if (i === 0) star.moveTo(r * Math.cos(a), r * Math.sin(a))
+      else star.lineTo(r * Math.cos(a), r * Math.sin(a))
+    }
+    // Dos tiras que salen juntas del borde superior y se abren en V, por detrás del disco.
+    const strip = (side) =>
+      part(new THREE.BoxGeometry(0.5, 1.85, 0.08), {
+        position: [side * 0.5, 1.65, -0.18],
+        rotation: [0, 0, side * -0.39],
+      })
+    const pts = mixColored('medal', [
+      {
+        weight: 0.36,
+        color: '#e8c170',
+        parts: [part(new THREE.CylinderGeometry(1, 1, 0.2, 64), { rotation: [Math.PI / 2, 0, 0] })],
+      },
+      { weight: 0.16, color: '#d9a441', parts: [part(new THREE.TorusGeometry(1, 0.13, 12, 64))] },
+      {
+        weight: 0.14,
+        color: '#b8862f',
+        parts: [
+          part(new THREE.ExtrudeGeometry(star, { depth: 0.12, bevelEnabled: false }), {
+            position: [0, 0, 0.1],
+          }),
+        ],
+      },
+      { weight: 0.17, color: '#d9795a', parts: [strip(-1)] },
+      { weight: 0.17, color: '#9db39a', parts: [strip(1)] },
+    ])
+    return fit(rotate(pts, [0.1, -0.35, 0.04]), 3.3)
+  })
+}
+
 function pedestal() {
   return fit(
     mixColored('pedestal', [
@@ -775,6 +815,7 @@ const SHAPES = {
   sculpture,
   mathShape,
   mountains,
+  medal,
   pedestal,
   paperPlane,
 }

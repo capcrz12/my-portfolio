@@ -56,6 +56,38 @@ test.describe('portada (escritorio)', () => {
     await expect(page).toHaveURL(/\/es\/cv$/)
   })
 
+  test('Certificaciones: insignias agrupadas, verificables y con su medalla', async ({ page }) => {
+    const section = page.locator('#certifications')
+    await section.scrollIntoViewIfNeeded()
+    await expectShape(page, 'medal')
+    await expect(section.getByRole('heading', { name: 'Claude Academy · Anthropic' })).toBeVisible()
+    await expect(
+      section.getByRole('img', { name: 'Insignia del curso Claude Code 101' }),
+    ).toBeVisible()
+    const verify = section.getByRole('link', { name: 'Verificar Claude Code 101' })
+    await expect(verify).toHaveAttribute(
+      'href',
+      'https://academy.claude.com/verify/fab486b938b52b77fbccfd513a565fb1',
+    )
+    await expect(verify).toHaveAttribute('target', '_blank')
+    // Three.js Journey no tiene imagen oficial, pero sí su enlace.
+    await expect(section.getByRole('link', { name: 'Verificar Three.js Journey' })).toBeVisible()
+  })
+
+  test('Certificaciones: Experiencia y la terminal llevan a la sección', async ({ page }) => {
+    await page
+      .locator('#experience')
+      .getByRole('link', { name: /Ver las \d+ certificaciones/ })
+      .click()
+    await expect(page.locator('#certifications')).toBeInViewport()
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const dialog = await openTerminal(page)
+    const input = dialog.getByRole('textbox')
+    await input.fill('certifications')
+    await input.press('Enter')
+    await expect(page.locator('#certifications')).toBeInViewport()
+  })
+
   test('Juega: las bolitas moldean el nombre del visitante', async ({ page }) => {
     const play = page.locator('#play')
     await play.scrollIntoViewIfNeeded()

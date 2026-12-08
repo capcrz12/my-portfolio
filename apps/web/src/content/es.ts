@@ -26,6 +26,7 @@ export const es: Content = {
       principles: 'Principios',
       stack: 'Stack',
       projects: 'Proyectos',
+      certifications: 'Certificaciones',
       play: 'Juega',
       contact: 'Contacto',
     },
@@ -112,14 +113,22 @@ export const es: Content = {
     languagesTitle: 'Idiomas',
     languages: ['Español · nativo', 'Inglés · B2 (Trinity)', 'Francés · B1 (EOI)'],
     certificationsTitle: 'Certificaciones',
-    certifications: [
-      {
-        name: 'Three.js Journey',
-        issuer: 'Bruno Simon',
-        date: 'Diciembre 2026',
-        url: 'https://threejs-journey.com/certificate/view/53367/threejs-journey',
-      },
-    ],
+    certificationsLink: (count) => `Ver las ${count} certificaciones`,
+  },
+  certifications: {
+    title: 'Sigo aprendiendo',
+    intro:
+      'Cursos que he terminado, cada uno con su insignia verificable. Ahora mismo: IA aplicada al desarrollo con Claude, y gráficos 3D en la web.',
+    issuers: {
+      claudeAcademy: 'Claude Academy · Anthropic',
+      threejsJourney: 'Three.js Journey · Bruno Simon',
+    },
+    verify: 'Verificar',
+    issued: (date) =>
+      new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+        new Date(date),
+      ),
+    badgeAlt: (name) => `Insignia del curso ${name}`,
   },
   principles: {
     title: 'Principios',
@@ -612,6 +621,7 @@ export const es: Content = {
       principles: 'ir a Principios',
       stack: 'ir a Stack',
       projects: 'ir a Proyectos',
+      certifications: 'ir a Certificaciones',
       play: 'ir a Juega',
       contact: 'ir a Contacto',
       cv: 'abrir el CV',
@@ -624,7 +634,6 @@ export const es: Content = {
       linkedin: 'abrir mi LinkedIn',
       github: 'abrir mi GitHub',
       email: 'escribirme un correo',
-      certificate: 'ver el certificado de Three.js Journey',
       'sudo hire carlos': '🤫',
       clear: 'limpiar la pantalla',
       exit: 'cerrar la terminal',
@@ -672,6 +681,7 @@ export const es: Content = {
     mountains: 'Un relieve de montañas con una ruta.',
     pedestal: 'Un pedestal de arcilla.',
     paperPlane: 'Un avión de papel.',
+    medal: 'Una medalla con su cinta.',
   },
   shapeText: (text) => `La palabra «${text}» hecha de bolitas de arcilla.`,
   cv: {
@@ -712,7 +722,7 @@ export const es: Content = {
       {
         title: 'Formas precalculadas',
         body: [
-          'Las formas se generan una sola vez en Node con MeshSurfaceSampler: 19 formas de 6.000 puntos, cuantizadas a Int16 (798 KB).',
+          'Las formas se generan una sola vez en Node con MeshSurfaceSampler: 20 formas de 6.000 puntos, cuantizadas a Int16 (840 KB).',
           'El orden de los puntos es aleatorio, así que cualquier prefijo es un submuestreo uniforme: en móvil se usan menos bolitas sin cambiar nada más.',
           'En el navegador, las formas se suben a la GPU como una textura de datos y el shader las lee con texelFetch según el índice de cada instancia.',
         ],
