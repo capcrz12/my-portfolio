@@ -27,7 +27,11 @@ export const SECTION_IDS = [
 export type SectionId = (typeof SECTION_IDS)[number]
 
 /** Emisores de certificaciones, en el orden en que se muestran sus grupos. */
-export const CERTIFICATION_ISSUERS = ['claudeAcademy', 'threejsJourney'] as const
+export const CERTIFICATION_ISSUERS = [
+  'claudeAcademy',
+  'ciscoNetworkingAcademy',
+  'threejsJourney',
+] as const
 export type CertificationIssuer = (typeof CERTIFICATION_ISSUERS)[number]
 
 export interface Certification {
@@ -81,6 +85,15 @@ export const certifications: readonly Certification[] = [
     issued: '2026-12-08',
     url: 'https://academy.claude.com/verify/d3fec81dae43684870068fd0080bed66',
     image: badge('ai-fluency-framework-foundations'),
+  },
+  {
+    id: 'introduction-to-modern-ai',
+    name: 'Introduction to Modern AI',
+    issuer: 'ciscoNetworkingAcademy',
+    issued: '2026-12-08',
+    url: 'https://www.credly.com/badges/11120486-6582-48a4-8c5e-e09f90e68575',
+    // La insignia oficial es cuadrada: va centrada sobre el fondo del certificado, a 480 × 327.
+    image: badge('introduction-to-modern-ai'),
   },
   {
     id: 'threejs-journey',
