@@ -121,6 +121,7 @@ export const es: Content = {
       'Cursos que he terminado, cada uno con su insignia verificable. Ahora mismo: IA aplicada al desarrollo con Claude, y gráficos 3D en la web.',
     issuers: {
       claudeAcademy: 'Claude Academy · Anthropic',
+      ciscoNetworkingAcademy: 'Cisco Networking Academy',
       threejsJourney: 'Three.js Journey · Bruno Simon',
     },
     verify: 'Verificar',

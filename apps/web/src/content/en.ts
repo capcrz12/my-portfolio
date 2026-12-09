@@ -120,6 +120,7 @@ export const en: Content = {
       'Courses I have completed, each with a verifiable badge. Right now: AI-assisted development with Claude, and 3D graphics on the web.',
     issuers: {
       claudeAcademy: 'Claude Academy · Anthropic',
+      ciscoNetworkingAcademy: 'Cisco Networking Academy',
       threejsJourney: 'Three.js Journey · Bruno Simon',
     },
     verify: 'Verify',
