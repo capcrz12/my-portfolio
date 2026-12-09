@@ -51,6 +51,14 @@ const badge = (id: string) => ({ src: `/img/certifications/${id}.webp`, width: 4
  */
 export const certifications: readonly Certification[] = [
   {
+    id: 'claude-code-in-action',
+    name: 'Claude Code in action',
+    issuer: 'claudeAcademy',
+    issued: '2026-12-09',
+    url: 'https://academy.claude.com/verify/cddc2aa23d13723650f38b4a4c7f5fa5',
+    image: badge('claude-code-in-action'),
+  },
+  {
     id: 'claude-code-101',
     name: 'Claude Code 101',
     issuer: 'claudeAcademy',
